@@ -1,0 +1,72 @@
+{
+  "repository": "Sameri11/smooth-app",
+  "default_ref": "fe258359104b5b037863f7692ae2a5c5000c2d8d",
+  "flutter_dir": "packages/smooth_app",
+  "flutter_version": {
+    "fvmrc": ".fvmrc"
+  },
+  "jdk": 17,
+  "abis": [
+    "x86_64"
+  ],
+  "android_sdk_packages": [
+    "platforms;android-37.0"
+  ],
+  "stock": {
+    "argv": [
+      "flutter",
+      "build",
+      "apk",
+      "--debug",
+      "--target-platform",
+      "{target_platforms}",
+      "--target",
+      "lib/entrypoints/android/main_google_play.dart",
+      "--no-pub"
+    ],
+    "apk": "build/app/outputs/flutter-apk/app-debug.apk",
+    "digest_policy": "unsigned-content"
+  },
+  "bazel": {
+    "target": "//packages/smooth_app/android/app:smooth_app",
+    "apk": "packages/smooth_app/android/app/smooth_app.apk",
+    "flags": [
+      "--@androidsdk//:api_level=37.0"
+    ]
+  },
+  "edit": {
+    "file": "packages/smooth_app/lib/helpers/string_extension.dart",
+    "replacements": [
+      {
+        "old": "extension StringExtension on String {",
+        "new": "final RegExp _removeSpacesPattern = RegExp(r' |\\n|\\r|\\s|\\t');\n\nextension StringExtension on String {"
+      },
+      {
+        "old": "  String removeSpaces() => replaceAll(RegExp(r' |\\n|\\r|\\s|\\t'), '');",
+        "new": "  String removeSpaces() => replaceAll(_removeSpacesPattern, '');"
+      }
+    ],
+    "marker": "_removeSpacesPattern",
+    "sha256_before": "35edd245bf824b5805d0453d0583d60c69b12a49a1468387217f5a902eb5bfd9",
+    "sha256_after": "5e0160f09b1bed2fab4dfa38d5e481f350e3f3024b49836e49ecbb6402825b61"
+  },
+  "apk": {
+    "package": "org.openfoodfacts.scanner",
+    "min_sdk": 26,
+    "target_sdk": 36,
+    "compile_sdk": 37,
+    "native_libs": [
+      "libflutter.so"
+    ],
+    "signers": 1
+  },
+  "checked_sources": [
+    "packages/smooth_app",
+    "packages/app_store",
+    "packages/scanner",
+    "MODULE.bazel",
+    "MODULE.bazel.lock",
+    "plugin_deps.MODULE.bazel",
+    ".bazelversion"
+  ]
+}

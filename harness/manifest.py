@@ -93,10 +93,12 @@ def validate(app, data):
     _relative(app, "flutter_dir", data["flutter_dir"])
     version = data["flutter_version"]
     if not isinstance(version, dict) or len(version) != 1:
-        _fail(app, "flutter_version", "must have exactly one of fvmrc, version")
-    _keys(app, "flutter_version", version, (), ("fvmrc", "version"))
+        _fail(app, "flutter_version", "must have exactly one of fvmrc, hermit, version")
+    _keys(app, "flutter_version", version, (), ("fvmrc", "hermit", "version"))
     if "fvmrc" in version:
         _relative(app, "flutter_version.fvmrc", version["fvmrc"])
+    elif "hermit" in version:
+        _relative(app, "flutter_version.hermit", version["hermit"])
     else:
         _string(app, "flutter_version.version", version["version"], r"[0-9]+\.[0-9]+\.[0-9]+")
     if data["jdk"] not in (17, 21):
@@ -227,6 +229,15 @@ def flutter_version(app, app_root):
     source = app["flutter_version"]
     if "version" in source:
         return source["version"]
+    if "hermit" in source:
+        # Hermit pins a package by a marker file named .flutter-<version>.pkg in its bin directory.
+        pins = sorted((Path(app_root) / source["hermit"]).glob(".flutter-*.pkg"))
+        if len(pins) != 1:
+            raise ManifestError(f"{source['hermit']} must hold exactly one .flutter-*.pkg, found {len(pins)}")
+        version = pins[0].name[len(".flutter-"):-len(".pkg")]
+        if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", version):
+            raise ManifestError(f"{pins[0].name} does not pin an exact Flutter release")
+        return version
     path = Path(app_root) / source["fvmrc"]
     version = json.loads(path.read_text()).get("flutter")
     if not isinstance(version, str) or not version:

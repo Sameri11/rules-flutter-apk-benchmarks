@@ -151,14 +151,14 @@ jobs:
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/cache-state/pub" "$BAZELISK_HOME"
           flutter_version="$(python3 benchmark-source/harness/manifest.py flutter-version "$APK_APP" app)"
-          curl --fail --location --retry 2 --output "$RUNNER_TEMP/releases_linux.json" https://storage.googleapis.com/flutter_infra_release/releases/releases_linux.json
+          curl --fail --location --retry 2 --silent --show-error --output "$RUNNER_TEMP/releases_linux.json" https://storage.googleapis.com/flutter_infra_release/releases/releases_linux.json
           release="$(jq -er --arg version "$flutter_version" '.releases[] | select(.version == $version and .channel == "stable") | [.archive, .sha256] | @tsv' "$RUNNER_TEMP/releases_linux.json")"
           IFS=$'\t' read -r archive sha256 <<< "$release"
-          curl --fail --location --retry 2 --output "$RUNNER_TEMP/flutter.tar.xz" "https://storage.googleapis.com/flutter_infra_release/releases/$archive"
+          curl --fail --location --retry 2 --silent --show-error --output "$RUNNER_TEMP/flutter.tar.xz" "https://storage.googleapis.com/flutter_infra_release/releases/$archive"
           echo "$sha256  $RUNNER_TEMP/flutter.tar.xz" | sha256sum --check
           tar -xJf "$RUNNER_TEMP/flutter.tar.xz" -C "$RUNNER_TEMP"
           rm "$RUNNER_TEMP/flutter.tar.xz"
-          curl --fail --location --retry 2 --output "$RUNNER_TEMP/bazel" https://github.com/bazelbuild/bazelisk/releases/download/v1.29.0/bazelisk-linux-amd64
+          curl --fail --location --retry 2 --silent --show-error --output "$RUNNER_TEMP/bazel" https://github.com/bazelbuild/bazelisk/releases/download/v1.29.0/bazelisk-linux-amd64
           echo "5a408715e932c0250d28bd84555f12edbf70117de42f9181691c736eacc4a992  $RUNNER_TEMP/bazel" | sha256sum --check
           chmod +x "$RUNNER_TEMP/bazel"
       - name: Install pinned Android dependencies

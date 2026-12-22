@@ -17,7 +17,7 @@ import tempfile
 from datetime import datetime
 
 import manifest
-from failures import download_failure_lines
+from failures import failed_step_output, transient_failure_lines
 
 REPO = os.environ.get("GITHUB_REPOSITORY", "")
 RUN = os.environ.get("GITHUB_RUN_ID", "")
@@ -359,11 +359,11 @@ def collect_locks(app, arms, by_name, issues):
         if job.get("conclusion") == "success":
             continue
         try:
-            lines = download_failure_lines(job_log(job))
+            lines = transient_failure_lines(failed_step_output(job_log(job)))
         except Exception as exc:
             lines = []
             issues.add(f"{name}: could not read job log: {exc}")
-        record["download_failure_lines"] = lines
+        record["transient_failure_lines"] = lines
         infrastructure = infrastructure or bool(lines)
         issues.add(f"{name}: job concluded {job.get('conclusion')}",
                    INFRASTRUCTURE if lines else FINDING)

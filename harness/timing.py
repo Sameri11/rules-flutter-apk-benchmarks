@@ -24,7 +24,7 @@ import time
 import zipfile
 
 import manifest
-from failures import download_failure_lines
+from failures import transient_failure_lines
 
 APP_ROOT = Path(os.environ.get("APK_APP_ROOT", Path(__file__).resolve().parents[1] / "app"))
 WS = APP_ROOT
@@ -278,7 +278,7 @@ def command(state, name, argv, cwd, env, timeout=3600, *, output_limit=5000,
         row["network_429_urls"] = failed_urls
         row["network_429_count"] = len(failed_urls)
     if rc:
-        row["download_failure_lines"] = download_failure_lines(text)
+        row["transient_failure_lines"] = transient_failure_lines(text)
     if sample_resources:
         memory = {
             "status": "sampled" if min_mem_available is not None else "unavailable",
@@ -1177,20 +1177,24 @@ def cmd_emit(args):
                 state[key] = json.loads(sidecar.read_text())
             except Exception as exc:
                 state.setdefault("errors", []).append({"sidecar": sidecar.name, "error": str(exc)[:300]})
-    # The install step appends one JSON line per failed tool download.
+    # The install steps append one JSON line, with the failing tool's output, per failed fetch.
     failures = ROOT / "download-failures.jsonl"
+    transient_lines = []
     if failures.is_file():
-        state["download_failures"] = [json.loads(line) for line in failures.read_text().splitlines() if line.strip()]
+        records = [json.loads(line) for line in failures.read_text().splitlines() if line.strip()]
+        for record in records:
+            record["transient_failure_lines"] = transient_failure_lines(record.pop("output", ""))
+            transient_lines += record["transient_failure_lines"]
+        state["download_failures"] = records
     timed_names = {"stock-flutter-build-apk", "bazel-build-apk"}
     compact_commands = []
-    download_lines = []
     for row in state.get("commands", []):
         compact = {key: row.get(key) for key in ("name", "duration_seconds", "exit_code")}
         if row.get("name") in timed_names:
             compact["argv"] = row.get("argv")
-        if row.get("download_failure_lines"):
-            compact["download_failure_lines"] = row["download_failure_lines"]
-            download_lines += row["download_failure_lines"]
+        if row.get("transient_failure_lines"):
+            compact["transient_failure_lines"] = row["transient_failure_lines"]
+            transient_lines += row["transient_failure_lines"]
         compact_commands.append(compact)
     state["commands"] = compact_commands
     state["workflow_job_status"] = os.environ.get("APK_TIMING_JOB_STATUS", "")
@@ -1198,7 +1202,7 @@ def cmd_emit(args):
     message = (state.get("failure") or {}).get("message", "")
     if not failed:
         state["failure_class"] = None
-    elif state.get("download_failures") or download_lines or download_failure_lines(message):
+    elif transient_lines or transient_failure_lines(message):
         state["failure_class"] = "infrastructure"
     else:
         state["failure_class"] = "build"

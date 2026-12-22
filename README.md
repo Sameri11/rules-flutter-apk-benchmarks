@@ -61,9 +61,23 @@ A valid app record needs exactly four completed pairs and successful proof colle
 
 For each scenario, let Δ = B−A per pair, d̂ the mean of the four deltas, and half-width `2.353 × sample_sd(Δ) / 2` (paired 90% t interval, 3 df). "B faster" or "B slower" needs the interval to exclude zero and |d̂| ≥ 10 s; otherwise the verdict is "no clear difference". e1, e2 and ô (order effect) are descriptive only. Cross-engine APK hashes are reported, not compared. An invalid record has no verdicts.
 
+#### Resolution
+
+The interval excludes zero exactly when |d̂| is larger than its half-width, so the smallest difference a run can call is max(half-width, 10 s). With four pairs the half-width is `1.18 × sample_sd(Δ)`: it is set by how much the four pair deltas disagree, not by how long the builds take. Runner hardware varies between jobs, and each pair runs both arms in one job, so per-pair noise cancels in Δ only as far as the two arms see the same machine state. A difference smaller than the resolution reads "no clear difference"; it is not evidence that the engines are equal.
+
+Worked example, Smooth, run [51011176085](https://github.com/Sameri11/rules-flutter-apk-benchmarks/actions/runs/51011176085):
+
+| Scenario | sample_sd(Δ) | Half-width | Smallest callable difference | d̂ | Verdict |
+|---|---|---|---|---|---|
+| cold | 27.1 s | 31.9 s | 31.9 s | +387.3 s | B slower |
+| warm | 4.3 s | 5.0 s | 10 s (the floor) | −25.6 s | B faster |
+| edit | 5.8 s | 6.9 s | 10 s (the floor) | −32.6 s | B faster |
+
+The run before it, on Smooth's own harness ([50796232943](https://github.com/Sameri11/smooth-app/actions/runs/50796232943)), had a warm half-width of 59.3 s, so its warm d̂ of −53.9 s read "no clear difference". Both intervals contain −25.6 s: the later run resolved a difference the earlier one could not.
+
 ### Failure classes
 
-Every validity issue is classed `infrastructure` or `finding`. A row is `infrastructure` when it failed on a download: a tool fetch in the install step, `flutter precache`, `sdkmanager`, or a build or lock step whose output shows a failed fetch (for example Bazel "Error downloading", HTTP 429, Gradle "Could not resolve all files"). A record whose issues are all `infrastructure` has `failure_class: infrastructure`: redispatch it; it is not a benchmark finding. Release downloads are not mirrored: the timed fetch work stays what a real consumer CI does.
+Every validity issue is classed `infrastructure` or `finding`. A row or lock job is `infrastructure` when the failure itself names a transient network cause: HTTP 429 or 5xx, a connect or read timeout, a reset or refused connection, or a failed host lookup. Only the failure is read: Bazel `ERROR:` blocks (with their fetch traceback), Gradle's "What went wrong" block, or else the last 40 lines of the failed step (curl, `flutter precache`, `sdkmanager`). Warnings are not read, so Bazel's 404 warnings for fallback URLs that a later URL served do not count. A permanent fetch failure, such as a 404 or Gradle "Could not find", is a `finding`. A record whose issues are all `infrastructure` has `failure_class: infrastructure`: redispatch it; it is not a benchmark finding. Release downloads are not mirrored: the timed fetch work stays what a real consumer CI does.
 
 ## Results
 
@@ -88,7 +102,7 @@ The setup hook runs with `bash` in the row's tree after the tools are installed 
 | `repository` | yes | `owner/name` of the app repository. |
 | `default_ref` | yes | App ref (preferably a full commit) used when the dispatch gives none. |
 | `flutter_dir` | yes | Directory of the Flutter app inside the repository; stock builds and `pub get` run there. |
-| `flutter_version` | yes | `{"fvmrc": "<path>"}` reads `flutter` from that file in the app checkout; `{"version": "<x.y.z>"}` pins it in the manifest. The stable release is fetched and its SHA-256 checked. |
+| `flutter_version` | yes | `{"fvmrc": "<path>"}` reads `flutter` from that file in the app checkout; `{"hermit": "<bin dir>"}` reads the version from the single `.flutter-<x.y.z>.pkg` in that Hermit directory, and fails on zero or several; `{"version": "<x.y.z>"}` pins it in the manifest. The stable release is fetched and its SHA-256 checked. |
 | `jdk` | yes | `17` or `21`; selects the runner's preinstalled JDK. |
 | `abis` | no | Subset of `arm64-v8a`, `armeabi-v7a`, `x86_64`; default `["x86_64"]`. |
 | `android_sdk_packages` | no | Extra `sdkmanager` packages beyond the Flutter SDK's platform, build tools and NDK. |

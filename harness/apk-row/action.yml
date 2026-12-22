@@ -141,8 +141,10 @@ runs:
         mkdir -p "$PUB_CACHE" "$BAZELISK_HOME"
         failures="$RUNNER_TEMP/apk-timing/download-failures.jsonl"
         fetch() {
-          curl --fail --location --retry 2 --output "$2" "$1" && return 0
-          jq -nc --arg url "$1" '{tool: "curl", url: $url}' >> "$failures"
+          local error="$RUNNER_TEMP/apk-timing/curl-error.txt"
+          curl --fail --location --retry 2 --silent --show-error --output "$2" "$1" 2> "$error" && return 0
+          cat "$error" >&2
+          jq -nc --arg url "$1" --rawfile output "$error" '{tool: "curl", url: $url, output: $output}' >> "$failures"
           return 1
         }
         flutter_version="$(python3 benchmark-source/harness/manifest.py flutter-version "$APK_APP" app)"
@@ -164,16 +166,20 @@ runs:
         set -euo pipefail
         export HOME="$RUNNER_TEMP/apk-timing/home"
         failures="$RUNNER_TEMP/apk-timing/download-failures.jsonl"
+        output="$RUNNER_TEMP/apk-timing/install-output.txt"
+        record() {
+          jq -nc --arg tool "$1" --arg output "$(tail -n 60 "$output")" '{tool: $tool, output: $output}' >> "$failures"
+        }
         "$FLUTTER_ROOT/bin/flutter" --version
-        if ! "$FLUTTER_ROOT/bin/flutter" precache --android; then
-          jq -nc '{tool: "flutter precache"}' >> "$failures"; exit 1
+        if ! "$FLUTTER_ROOT/bin/flutter" precache --android 2>&1 | tee "$output"; then
+          record "flutter precache"; exit 1
         fi
         extension="$FLUTTER_ROOT/packages/flutter_tools/gradle/src/main/kotlin/FlutterExtension.kt"
         ndk="$(python3 -c 'import pathlib,re,sys; print(re.search(r"val ndkVersion: String = \"([^\"]+)\"", pathlib.Path(sys.argv[1]).read_text()).group(1))' "$extension")"
         api="$(python3 -c 'import pathlib,re,sys; print(re.search(r"val compileSdkVersion: Int = (\d+)", pathlib.Path(sys.argv[1]).read_text()).group(1))' "$extension")"
         mapfile -t app_packages < <(python3 benchmark-source/harness/manifest.py sdk-packages "$APK_APP")
-        if ! "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-$api" "build-tools;$api.0.0" "ndk;$ndk" "${app_packages[@]}"; then
-          jq -nc '{tool: "sdkmanager"}' >> "$failures"; exit 1
+        if ! "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-$api" "build-tools;$api.0.0" "ndk;$ndk" "${app_packages[@]}" 2>&1 | tee "$output"; then
+          record "sdkmanager"; exit 1
         fi
         { echo "APK_ANDROID_API=$api"; echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/$ndk"; echo "APK_TREE_BUILD_TOOLS=$ANDROID_HOME/build-tools/$api.0.0"; echo "APK_TREE_PLATFORM=$ANDROID_HOME/platforms/android-$api"; } >> "$GITHUB_ENV"
         echo "$FLUTTER_ROOT/bin" >> "$GITHUB_PATH"

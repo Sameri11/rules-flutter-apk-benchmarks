@@ -1,0 +1,79 @@
+{
+  "repository": "Sameri11/Daily_You",
+  "default_ref": "ac23dc480e579aae21994918b5f7c1554d90b2ea",
+  "flutter_dir": ".",
+  "flutter_version": {
+    "version": "3.50.0"
+  },
+  "jdk": 17,
+  "abis": [
+    "x86_64"
+  ],
+  "android_sdk_packages": [
+    "platforms;android-37.0"
+  ],
+  "stock": {
+    "argv": [
+      "flutter",
+      "build",
+      "apk",
+      "--debug",
+      "--flavor",
+      "fdroid",
+      "--no-pub",
+      "--target-platform",
+      "{target_platforms}"
+    ],
+    "apk": "build/app/outputs/flutter-apk/app-fdroid-debug.apk",
+    "digest_policy": "unsigned-content"
+  },
+  "bazel": {
+    "target": "//android/app:daily_you",
+    "apk": "android/app/daily_you.apk",
+    "flags": [
+      "--javacopt=-Xep:DoubleBraceInitialization:OFF"
+    ]
+  },
+  "edit": {
+    "file": "lib/pages/home_page.dart",
+    "replacements": [
+      {
+        "old": "header: AppLocalizations.of(context)!.flashbackOnThisDay,",
+        "new": "header: 'On This Day, every year',"
+      }
+    ],
+    "marker": "On This Day, every year",
+    "sha256_before": "69f355a9645d0d3dcf16315a2bc5a25d6b114c0e865aa416c7890c81ec0561d6",
+    "sha256_after": "f2b1739e854c73e0cfdbe65540f0be9d3a45bf75fd0e4054aa9507c9a9a50094"
+  },
+  "apk": {
+    "package": "com.demizo.daily_you",
+    "min_sdk": 24,
+    "target_sdk": 36,
+    "compile_sdk": 37,
+    "native_libs": [
+      "libdartjni.so",
+      "libdatastore_shared_counter.so",
+      "libflutter.so",
+      "libsqlite3.so"
+    ],
+    "signers": 1
+  },
+  "checked_sources": [
+    "lib",
+    "packages",
+    "assets",
+    "shaders",
+    "android",
+    "bazel",
+    "l10n.yaml",
+    "pubspec.yaml",
+    "pubspec.lock",
+    "BUILD.bazel",
+    "MODULE.bazel",
+    "MODULE.bazel.lock",
+    "plugin_deps.MODULE.bazel",
+    ".bazelrc",
+    ".bazelversion"
+  ]
+}

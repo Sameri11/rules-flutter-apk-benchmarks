@@ -1,0 +1,13 @@
+name: Stock vs Bazel APK benchmark
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  placeholder:
+    runs-on: ubuntu-24.04
+    steps:
+      - run: echo "The benchmark workflow is defined on its development branch until it is merged." && exit 1

@@ -1,0 +1,34 @@
+name: Check
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with: { python-version: '3.12' }
+      - name: Parse workflow and action YAML
+        run: |
+          python3 -m pip install --quiet pyyaml==6.0.2
+          python3 - <<'PY'
+          import pathlib, yaml
+          files = sorted(pathlib.Path(".github/workflows").glob("*.yml")) + sorted(pathlib.Path("harness").rglob("action.yml"))
+          for path in files:
+              yaml.safe_load(path.read_text())
+              print(f"{path}: ok")
+          PY
+      - name: Compile harness scripts
+        run: python3 -m py_compile harness/*.py
+      - name: Validate every app manifest
+        run: python3 harness/manifest.py validate

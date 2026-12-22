@@ -1,3 +1,118 @@
 # rules_flutter APK benchmarks
 
-Stock Flutter vs [rules_flutter](https://github.com/Sameri11/rules_flutter) debug APK build benchmarks.
+Compares stock Flutter/Gradle with [rules_flutter](https://github.com/Sameri11/rules_flutter) Bazel builds of the same Android app's debug APK. One harness serves every app: an app is a manifest under `apps/<app>/app.json`, and the harness logic never branches per app.
+
+## Running
+
+Use **Actions → Stock vs Bazel APK benchmark → Run workflow**.
+
+| Input | Meaning |
+|---|---|
+| `apps` | App ids under `apps/`, comma or space separated. Each app gets its own pair jobs and its own record. |
+| `a_engine`, `b_engine` | `stock` or `bazel` for arm A and arm B. |
+| `a_app_ref`, `b_app_ref` | App ref per arm. Empty uses the manifest's `default_ref`. Only allowed when one app is selected. |
+| `a_rules_ref`, `b_rules_ref` | rules_flutter ref per Bazel arm, default `main`. |
+| `pairs` | `4` for verdicts; `1` is a smoke run, recorded with `smoke: true` and `valid: false`. |
+| `abis` | ABI set for every selected app; empty uses each manifest's `abis`. |
+| `diagnostics` | Upload credential-scanned Bazel traces and compact execution logs. |
+
+The default compares stock (A) with Bazel (B) at each app's default ref. For a rules speed claim, set both arms to `bazel`, A at `main` and B at the candidate rules ref, keeping the app ref the same.
+
+The workflow needs the repository secrets `BAZEL_CACHE_HOST`, `BAZEL_CACHE_PROJECT_ID` and `BAZEL_CACHE_TOKEN_RW` for the remote cache. Runs queue one at a time.
+
+## Method
+
+For fixed app and rules revisions, each app runs four matched pairs on `ubuntu-24.04`. A pair job runs arm A and arm B back-to-back on the same runner, in alternating AB, BA, AB, BA order, so the verdict rests on within-job differences rather than on separate runners. Within a pair, each arm runs its cold, warm and edit rows, then tears down its state before the other arm starts. Output bases, repository caches and local seeds are arm-local; no generated build state carries across arms.
+
+A resolve job turns refs into commits. A preparation job per app and Bazel arm checks the app's committed `MODULE.bazel.lock` against the arm's rules revision with `--lockfile_mode=update`, and records the line diff. Every row of that arm then builds with the prepared lock and `--lockfile_mode=error`.
+
+### Engines and commands
+
+The stock row runs the manifest's `stock.argv` in the app's `flutter_dir`, with `--target-platform` set from the ABI set. `HOME`, `GRADLE_USER_HOME` and `PUB_CACHE` are isolated per row, and a Gradle init script rewrites Maven Central URLs to Google's Central mirror in place, preserving repository order.
+
+The Bazel row builds the manifest's `bazel.target` with `--nosystem_rc --nohome_rc --noworkspace_rc`, an isolated output base, `--disk_cache=`, an empty per-row `--repository_cache`, the rules checkout's `.bazelrc.android.downloader` Maven mirror config, `--android_platforms` from the ABI set, the manifest's `bazel.flags`, Flutter debug mode, `-c fastbuild`, Android manifest permission merge, Java 17 toolchain and runtime, desugaring, `--jobs=128`, per-mnemonic metrics and `--@@protobuf+//bazel/toolchains:prefer_prebuilt_protoc`. The Bazel version is the app's `.bazelversion`, run through a pinned Bazelisk, and the build's own event stream must report it. The rules checkout lives at `.ci-rules` in the app checkout, where the app's `MODULE.bazel` points its `local_path_override`s.
+
+These settings are harness policy: a manifest cannot override them. `bazel.flags` may only add app flags.
+
+### Scenarios and caches
+
+- **Cold:** one clean build per arm from fresh paths with no restored local seed.
+- **Warm:** a clean source build using that arm's own per-pair dependency seed; project build outputs are not restored locally.
+- **Edit:** Bazel applies the manifest's `edit` to one Dart file and rebuilds using that arm's seed. Stock CI has no incremental edit action, so its warm row is compared with Bazel's edit row.
+
+The stock seed holds the Flutter SDK, the pub cache, `~/.gradle/caches/`, `~/.gradle/wrapper/` and the debug keystore: what `actions/setup-java` with `cache: gradle` and `gradle/actions/setup-gradle` save. Project-local Gradle state is not seeded. The Bazel seed holds the Flutter SDK, pub cache, Bazelisk and the Bazel binary only; it restores no output base, disk cache or repository cache, and build outputs come from Bazel's remote action cache. Seeds are capped at 8 GiB (stock) and 3 GiB (Bazel).
+
+The seed key and the remote-cache salt include run, attempt, app, pair and arm. Cold rows upload their own remote actions with `--noremote_accept_cached`; that arm's warm and edit rows alone read them, read-only. The remote backend is not purged.
+
+### Timing and cost
+
+The row clock starts at the row reset and ends after the APK passes package, SDK, signature and native-library validation. It includes setup, seed restore, locked `pub get`, the app's setup hook, build and validation, but not the pair job's checkout, lock staging or the other arm's rows.
+
+Every row records CPU model, vCPU count, RAM, runner image and runner name. Public compute has no charge; the cost proxy is the full-job minutes of each pair job, rounded up per job, at $0.006 per minute (2-core) and $0.012 per minute (4-core). Bazel rows also record the critical path, profile build-phase components and per-mnemonic action counts and durations.
+
+### Validity and verdict
+
+A valid app record needs exactly four completed pairs and successful proof collection:
+
+- each row's identity, app commit, rules commit, timed argv, seed key, remote-cache salt and empty repository cache;
+- APK validation: package id, SDK levels, debuggable, signer count, native code equal to the ELF members, `libflutter.so` under exactly the requested ABIs, every manifest `native_libs` entry under each requested ABI, no Bazel library outside the requested ABIs, the edit marker present exactly in edit builds;
+- digest gates across pairs: Bazel cold and warm APKs identical, Bazel edit APKs identical and different from cold; stock warm equal to its cold row, and stock cold rows differing only by their debug signer;
+- checked sources unchanged by the build.
+
+For each scenario, let Δ = B−A per pair, d̂ the mean of the four deltas, and half-width `2.353 × sample_sd(Δ) / 2` (paired 90% t interval, 3 df). "B faster" or "B slower" needs the interval to exclude zero and |d̂| ≥ 10 s; otherwise the verdict is "no clear difference". e1, e2 and ô (order effect) are descriptive only. Cross-engine APK hashes are reported, not compared. An invalid record has no verdicts.
+
+### Failure classes
+
+Every validity issue is classed `infrastructure` or `finding`. A row is `infrastructure` when it failed on a download: a tool fetch in the install step, `flutter precache`, `sdkmanager`, or a build or lock step whose output shows a failed fetch (for example Bazel "Error downloading", HTTP 429, Gradle "Could not resolve all files"). A record whose issues are all `infrastructure` has `failure_class: infrastructure`: redispatch it; it is not a benchmark finding. Release downloads are not mirrored: the timed fetch work stays what a real consumer CI does.
+
+## Results
+
+The report job writes one record per app to `results/<app>/<run-id>-<attempt>.json` on this repository's `benchmark-results` branch (schema 3). The run summary shows each app's verdict table, every row, seeds, cost and classified issues. `python3 harness/report.py show <record.json>` renders a stored record. A partial or failed attempt is invalid; redispatch rather than mixing attempts.
+
+Earlier Smooth records (schemas 1 and 2, from the harness that lived in the Smooth repository) remain on [`Sameri11/smooth-app` `benchmark-results`](https://github.com/Sameri11/smooth-app/tree/benchmark-results/results). They are historical; this harness does not render them.
+
+## Adding an app
+
+1. Make a fork branch whose root `MODULE.bazel` builds the APK with rules_flutter consumed through `local_path_override` from `.ci-rules/rules_flutter_core` and `.ci-rules/rules_flutter_android`. Commit its `MODULE.bazel.lock`, a `.bazelversion`, and a stock `pubspec.lock`.
+2. Add `apps/<app>/app.json` (schema below) and, if the app needs one, a setup hook script next to it.
+3. Run `python3 harness/manifest.py validate <app>`, then dispatch a `pairs=1` smoke with `apps=<app>`.
+
+The setup hook runs with `bash` in the row's tree after the tools are installed and before the timed build, inside the row clock. The tree's checked sources must be unchanged after the build, so a hook may generate files but not edit checked sources.
+
+## Manifest schema
+
+`apps/<app>/app.json`; `<app>` is lower-case letters, digits and dashes. Paths are relative, without `..`.
+
+| Field | Required | Meaning |
+|---|---|---|
+| `repository` | yes | `owner/name` of the app repository. |
+| `default_ref` | yes | App ref (preferably a full commit) used when the dispatch gives none. |
+| `flutter_dir` | yes | Directory of the Flutter app inside the repository; stock builds and `pub get` run there. |
+| `flutter_version` | yes | `{"fvmrc": "<path>"}` reads `flutter` from that file in the app checkout; `{"version": "<x.y.z>"}` pins it in the manifest. The stable release is fetched and its SHA-256 checked. |
+| `jdk` | yes | `17` or `21`; selects the runner's preinstalled JDK. |
+| `abis` | no | Subset of `arm64-v8a`, `armeabi-v7a`, `x86_64`; default `["x86_64"]`. |
+| `android_sdk_packages` | no | Extra `sdkmanager` packages beyond the Flutter SDK's platform, build tools and NDK. |
+| `setup_hook` | no | Script path relative to `apps/<app>/`. |
+| `stock.argv` | yes | Stock build command. Starts with `flutter`, contains `--target-platform {target_platforms}` once. |
+| `stock.apk` | yes | APK path relative to `flutter_dir`. |
+| `stock.digest_policy` | yes | `unsigned-content` (cold rows may differ only by debug signer) or `sha256`. |
+| `bazel.target` | yes | APK target label. |
+| `bazel.apk` | yes | APK path relative to `bazel-bin`. |
+| `bazel.flags` | no | Extra Bazel flags. Flags the harness sets (output base, caches, downloader, platforms, jobs, compilation mode, remote and lockfile settings) are rejected. |
+| `edit.file` | yes | Dart file the edit row changes. |
+| `edit.replacements` | yes | `[{"old", "new"}]`, applied in order; each `old` must occur exactly once when applied. |
+| `edit.marker` | yes | String the edited source and the edited APK's kernel contain and the unedited ones do not. |
+| `edit.sha256_before`, `edit.sha256_after` | no | Pins for the file before and after the edit. |
+| `apk.package` | yes | Expected package id. |
+| `apk.min_sdk`, `apk.target_sdk`, `apk.compile_sdk` | yes | Expected SDK levels from the APK badging. |
+| `apk.native_libs` | yes | Libraries every requested ABI must contain, e.g. `["libflutter.so"]`. |
+| `apk.signers` | yes | Expected signer count. |
+| `checked_sources` | yes | Git pathspecs whose tracked contents must be unchanged by a build. |
+
+## Limits
+
+Four pairs is a small sample. The remote-cache backend is shared, despite per-row salts; network and hosted-runner variance remain. Warm cache sizes and contents differ by design between engines. The mirror's latency is not claimed to be representative. Each record names its exact app, Flutter, Android toolchain and rules revisions, and its results are scoped to them.
+
+## License
+
+Apache-2.0; see [LICENSE](LICENSE).

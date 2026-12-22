@@ -14,7 +14,6 @@ import sys
 REPO = Path(__file__).resolve().parents[1]
 APPS = REPO / "apps"
 DEFAULT_ABIS = ["x86_64"]
-# Flutter's --target-platform and rules_android's platform per Android ABI.
 ABIS = {
     "x86_64": {"flutter": "android-x64", "bazel": "@rules_android//:x86_64"},
     "arm64-v8a": {"flutter": "android-arm64", "bazel": "@rules_android//:arm64-v8a"},
@@ -175,7 +174,6 @@ def _native_lib(app, path, value):
     _string(app, path, value, r"lib[A-Za-z0-9_.+-]+\.so")
 
 
-# Flags the harness sets for every Bazel row; a manifest cannot change them.
 POLICY_FLAGS = {
     "--disk_cache", "--downloader_config", "--repository_cache", "--repo_env", "--android_platforms",
     "--jobs", "-c", "--compilation_mode", "--remote_cache", "--remote_executor",
@@ -208,12 +206,12 @@ def load(app, abis=None):
     data.setdefault("android_sdk_packages", [])
     data["bazel"].setdefault("flags", [])
     if abis:
-        data["abis"] = _abis(app, "abis override", parse_abis(abis))
+        data["abis"] = _abis(app, "abis override", parse_list(abis))
     return data
 
 
-def parse_abis(text):
-    return [abi for abi in re.split(r"[,\s]+", text.strip()) if abi]
+def parse_list(text):
+    return [item for item in re.split(r"[,\s]+", text.strip()) if item]
 
 
 def stock_argv(app, flutter):

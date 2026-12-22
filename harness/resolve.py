@@ -33,7 +33,7 @@ def resolve(repository, ref):
 
 
 def main():
-    app_ids = manifest.parse_abis(os.environ.get("APPS", ""))  # same comma/space list syntax
+    app_ids = manifest.parse_list(os.environ.get("APPS", ""))
     if not app_ids:
         raise SystemExit("apps input names no app")
     if len(set(app_ids)) != len(app_ids):

@@ -29,7 +29,7 @@ outputs:
 runs:
   using: composite
   steps:
-    # A fresh runner has none of the previous row's state, processes or SDK installs; the reset is untimed.
+    # A fresh runner has none of the previous row's state, processes or SDK installs; the row clock starts here.
     - name: Reset runner state
       shell: bash
       run: |

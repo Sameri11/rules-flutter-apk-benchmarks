@@ -381,8 +381,9 @@ def collect_apk(app, arms, pairs, by_name, issues, lock_infrastructure):
                   "job_ids": [j["id"] for j in matches]}
         pair_jobs.append(record)
         proofs, succeeded = {}, False
-        # A job skipped because its lock job failed on a download inherits that class.
+        # A pair job that failed at its lock download inherits the lock job's class.
         job_class = INFRASTRUCTURE if lock_infrastructure else FINDING
+        log = ""
         if len(matches) != 1:
             issues.add(f"{name}: missing or duplicate job", job_class)
         else:
@@ -394,7 +395,8 @@ def collect_apk(app, arms, pairs, by_name, issues, lock_infrastructure):
                     record["provider_seconds"] = epoch_seconds(job["completed_at"]) - epoch_seconds(job["started_at"])
                 # Failed jobs still print the proofs of the rows they ran; they carry the failure class.
                 if job.get("conclusion") != "skipped":
-                    proofs = proofs_from_log(job_log(job))
+                    log = job_log(job)
+                    proofs = proofs_from_log(log)
                 if job.get("runner_name"):
                     for proof in proofs.values():
                         proof.setdefault("body", {}).setdefault("runner", {})["runner_name"] = job["runner_name"]
@@ -405,6 +407,9 @@ def collect_apk(app, arms, pairs, by_name, issues, lock_infrastructure):
                 job_class = INFRASTRUCTURE
             elif "build" in classes:
                 job_class = FINDING
+            elif not succeeded and transient_failure_lines(failed_step_output(log)):
+                # No row explains the failure, e.g. a checkout or setup step failed first.
+                job_class = INFRASTRUCTURE
             if not succeeded:
                 issues.add(f"{name} ({job['id']}): job concluded {job.get('conclusion')}", job_class)
         pair_rows = []

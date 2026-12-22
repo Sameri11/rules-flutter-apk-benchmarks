@@ -1264,7 +1264,10 @@ def cmd_prepare_lock(_args):
             write_bazel_log("prepare-lock-update", result.stdout)
             regenerated = result.returncode == 0
         if result.returncode:
-            raise RuntimeError("Bazel module lock probe/update failed: " + result.stdout[-4000:])
+            # The step log is what the report classifies, so it gets the whole output with every
+            # failed-URL warning.
+            print(result.stdout, flush=True)
+            raise RuntimeError("Bazel module lock probe/update failed; its output is above")
     finally:
         shutdown = subprocess.run(
             [str(bazel), "--nosystem_rc", "--nohome_rc", "--noworkspace_rc",

@@ -1,0 +1,76 @@
+{
+  "repository": "Sameri11/buzz-mobile",
+  "default_ref": "47908407149282f2110e0920e794f1dd8d72d5b1",
+  "flutter_dir": ".",
+  "flutter_version": {
+    "hermit": "bin"
+  },
+  "jdk": 17,
+  "abis": [
+    "x86_64"
+  ],
+  "stock": {
+    "argv": [
+      "flutter",
+      "build",
+      "apk",
+      "--debug",
+      "--no-pub",
+      "--target-platform",
+      "{target_platforms}"
+    ],
+    "apk": "build/app/outputs/flutter-apk/app-debug.apk",
+    "digest_policy": "unsigned-content"
+  },
+  "bazel": {
+    "target": "//android/app:buzz",
+    "apk": "android/app/buzz.apk"
+  },
+  "edit": {
+    "file": "lib/features/onboarding/hosted_connect_sheet.dart",
+    "replacements": [
+      {
+        "old": "Create my Buzz identity",
+        "new": "Create my identity on Buzz"
+      }
+    ],
+    "marker": "Create my identity on Buzz",
+    "sha256_before": "f6c39eb989e9d935e7fee3db35551d115581f71568b3ee492c13919bcf62f9a5",
+    "sha256_after": "a8a541da109efaea25cf303a04ac697f6bb97123e4f9b96db99623900629d813"
+  },
+  "apk": {
+    "package": "xyz.block.buzz.mobile",
+    "min_sdk": 29,
+    "target_sdk": 36,
+    "compile_sdk": 36,
+    "native_libs": [
+      "libflutter.so",
+      "libsqlite3.so",
+      "libbuzz_secp256k1.so"
+    ],
+    "signers": 1
+  },
+  "checked_sources": [
+    "lib",
+    "packages",
+    "assets",
+    "shaders",
+    "android",
+    "ios/Runner/Assets.xcassets",
+    "pubspec.yaml",
+    "pubspec.lock",
+    "BUILD.bazel",
+    "MODULE.bazel",
+    "MODULE.bazel.lock",
+    "android.MODULE.bazel",
+    "native.MODULE.bazel",
+    "plugins.MODULE.bazel",
+    "plugin_deps.MODULE.bazel",
+    "android_plugin_recipes.bzl",
+    "android_ide_common_30_1_3_install.json",
+    "bazel_worker_maven_install.json",
+    "rules_android_maven_install.json",
+    ".bazelrc",
+    ".bazelversion"
+  ]
+}

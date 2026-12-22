@@ -256,7 +256,8 @@ def main(argv):
         print(flutter_version(load(argv[1]), argv[2]))
         return 0
     if argv[:1] == ["sdk-packages"] and len(argv) == 2:
-        print("\n".join(load(argv[1])["android_sdk_packages"]))
+        for package in load(argv[1])["android_sdk_packages"]:
+            print(package)
         return 0
     if argv[:1] == ["setup-hook"] and len(argv) == 2:
         hook = load(argv[1]).get("setup_hook")

@@ -1,0 +1,2509 @@
+{
+  "abis": [
+    "x86_64"
+  ],
+  "app": "smooth",
+  "arms": {
+    "a": {
+      "app_sha": "fe258359104b5b037863f7692ae2a5c5000c2d8d",
+      "engine": "stock",
+      "rules_sha": ""
+    },
+    "b": {
+      "app_sha": "fe258359104b5b037863f7692ae2a5c5000c2d8d",
+      "engine": "bazel",
+      "rules_sha": "fb511dcc1f906394cbca006179f3363aaf97629a"
+    }
+  },
+  "comparisons": [
+    {
+      "b_minus_a_seconds": [
+        669.567
+      ],
+      "bazel_critical_path_median_seconds": {
+        "a": null,
+        "b": 913.13
+      },
+      "median_b_minus_a_seconds": 669.567,
+      "n_pairs": 1,
+      "order_balanced_verdict": null,
+      "orders": [
+        "AB"
+      ],
+      "row_seconds_stats": {
+        "a": {
+          "max": 624.8,
+          "median": 624.8,
+          "min": 624.8
+        },
+        "b": {
+          "max": 1307.096,
+          "median": 1307.096,
+          "min": 1307.096
+        }
+      },
+      "rows_from": {
+        "a": "cold",
+        "b": "cold"
+      },
+      "scenario": "cold",
+      "validated_apk_seconds": {
+        "a": [
+          623.852803
+        ],
+        "b": [
+          1293.419718
+        ]
+      },
+      "validated_apk_stats": {
+        "a": {
+          "max": 623.852803,
+          "median": 623.852803,
+          "min": 623.852803
+        },
+        "b": {
+          "max": 1293.419718,
+          "median": 1293.419718,
+          "min": 1293.419718
+        }
+      },
+      "verdict": "invalid"
+    },
+    {
+      "b_minus_a_seconds": [
+        -64.245
+      ],
+      "bazel_critical_path_median_seconds": {
+        "a": null,
+        "b": 40.63
+      },
+      "median_b_minus_a_seconds": -64.245,
+      "n_pairs": 1,
+      "order_balanced_verdict": null,
+      "orders": [
+        "AB"
+      ],
+      "row_seconds_stats": {
+        "a": {
+          "max": 354.641,
+          "median": 354.641,
+          "min": 354.641
+        },
+        "b": {
+          "max": 304.768,
+          "median": 304.768,
+          "min": 304.768
+        }
+      },
+      "rows_from": {
+        "a": "warm",
+        "b": "warm"
+      },
+      "scenario": "warm",
+      "validated_apk_seconds": {
+        "a": [
+          354.324227
+        ],
+        "b": [
+          290.079297
+        ]
+      },
+      "validated_apk_stats": {
+        "a": {
+          "max": 354.324227,
+          "median": 354.324227,
+          "min": 354.324227
+        },
+        "b": {
+          "max": 290.079297,
+          "median": 290.079297,
+          "min": 290.079297
+        }
+      },
+      "verdict": "invalid"
+    },
+    {
+      "b_minus_a_seconds": [
+        -66.738
+      ],
+      "bazel_critical_path_median_seconds": {
+        "a": null,
+        "b": 52.86
+      },
+      "median_b_minus_a_seconds": -66.738,
+      "n_pairs": 1,
+      "order_balanced_verdict": null,
+      "orders": [
+        "AB"
+      ],
+      "row_seconds_stats": {
+        "a": {
+          "max": 354.641,
+          "median": 354.641,
+          "min": 354.641
+        },
+        "b": {
+          "max": 300.864,
+          "median": 300.864,
+          "min": 300.864
+        }
+      },
+      "rows_from": {
+        "a": "warm",
+        "b": "lib"
+      },
+      "scenario": "edit",
+      "validated_apk_seconds": {
+        "a": [
+          354.324227
+        ],
+        "b": [
+          287.586354
+        ]
+      },
+      "validated_apk_stats": {
+        "a": {
+          "max": 354.324227,
+          "median": 354.324227,
+          "min": 354.324227
+        },
+        "b": {
+          "max": 287.586354,
+          "median": 287.586354,
+          "min": 287.586354
+        }
+      },
+      "verdict": "invalid"
+    }
+  ],
+  "cost": {
+    "2_core_proxy_usd": 0.324,
+    "4_core_proxy_usd": 0.648,
+    "jobs": 1,
+    "public_compute_usd": 0,
+    "rounded_job_minutes": 54
+  },
+  "diagnostics": false,
+  "failure_class": null,
+  "issue_classes": [],
+  "issues": [
+    "smoke run: 1 pair(s), verdicts need 4"
+  ],
+  "lock_jobs": [
+    {
+      "arm": "b",
+      "conclusion": "success",
+      "job_ids": [
+        157454072857
+      ],
+      "name": "smooth / Prepare module lock / b"
+    }
+  ],
+  "mode": "paired",
+  "n_pairs": 1,
+  "pair_jobs": [
+    {
+      "conclusion": "success",
+      "job_id": 157455917740,
+      "job_ids": [
+        157455917740
+      ],
+      "name": "smooth / APK pair 0 / AB",
+      "order": "AB",
+      "pair": 0,
+      "provider_seconds": 3220.0
+    }
+  ],
+  "pairs": [
+    {
+      "first": "a",
+      "order": "AB",
+      "pair": 0,
+      "second": "b"
+    }
+  ],
+  "repository": "Sameri11/smooth-app",
+  "rows": [
+    {
+      "app_commit": "fe258359104b5b037863f7692ae2a5c5000c2d8d",
+      "arm": "a",
+      "artifact": {
+        "badging": {
+          "compileSdk": "37",
+          "debuggable": true,
+          "minSdk": "26",
+          "native_code": [
+            "arm64-v8a",
+            "armeabi-v7a",
+            "x86_64"
+          ],
+          "package": "org.openfoodfacts.scanner",
+          "targetSdk": "36",
+          "version_name": "0.0.0"
+        },
+        "byte_identity_gate": false,
+        "bytes": 186716939,
+        "kernel_marker_present": false,
+        "kernel_sha256": "d91bd204a944e9849db146840f64f76d70c2d1426298638e7d71cfad643c4383",
+        "member_count": 977,
+        "native_inventory": [
+          {
+            "bytes": 4946720,
+            "elf_class": 2,
+            "elf_machine": 183,
+            "name": "lib/arm64-v8a/libbarhopper_v3.so",
+            "sha256": "ec09597e9eb3aee0eb55ae3366da0d4ba416f5aa35a1af0b3811f50ff46743a1"
+          },
+          {
+            "bytes": 97768,
+            "elf_class": 2,
+            "elf_machine": 183,
+            "name": "lib/arm64-v8a/libdartjni.so",
+            "sha256": "23fc32c5be6b7b3061ba58a539d372a3aa0a22804b845ac3d9e682f327488272"
+          },
+          {
+            "bytes": 7784,
+            "elf_class": 2,
+            "elf_machine": 183,
+            "name": "lib/arm64-v8a/libdatastore_shared_counter.so",
+            "sha256": "178f89a2c6c9234ddf980dd4cd1f3616186a46b2b932aafa6707abd04c5fd76a"
+          },
+          {
+            "bytes": 4944640,
+            "elf_class": 2,
+            "elf_machine": 183,
+            "name": "lib/arm64-v8a/libflutter_zxing.so",
+            "sha256": "308fd9c93b72b5553ffb8edaa5aed7b6c2aeaf9a9bee715dae680b2cc0c851c9"
+          },
+          {
+            "bytes": 32528,
+            "elf_class": 2,
+            "elf_machine": 183,
+            "name": "lib/arm64-v8a/libimage_processing_util_jni.so",
+            "sha256": "0292b063fafccf734472cbb59588e756c2dbca907c72021ba6fbf126385508a2"
+          },
+          {
+            "bytes": 7675336,
+            "elf_class": 2,
+            "elf_machine": 183,
+            "name": "lib/arm64-v8a/librive_native.so",
+            "sha256": "e7c2058854deaee1bf94181d5497745dc9951e7215511a010491df92d183652f"
+          },
+          {
+            "bytes": 19928,
+            "elf_class": 2,
+            "elf_machine": 183,
+            "name": "lib/arm64-v8a/libsentry-android.so",
+            "sha256": "77b8a75435806ba0bfe0b90e969c24eae54555a4d1e8cda52f53e576e3db6c3f"
+          },
+          {
+            "bytes": 887712,
+            "elf_class": 2,
+            "elf_machine": 183,
+            "name": "lib/arm64-v8a/libsentry.so",
+            "sha256": "883130c1358992f83c3ea00cfea5932f638947b3b1f31830a0ed9b71ac7fbe60"
+          },
+          {
+            "bytes": 4896,
+            "elf_class": 2,
+            "elf_machine": 183,
+            "name": "lib/arm64-v8a/libsurface_util_jni.so",
+            "sha256": "a5c9d1928ea92ec7a94dff8cf666e7739cd734198b9f0ae1d4e28ea3c86516ba"
+          },
+          {
+            "bytes": 3244440,
+            "elf_class": 1,
+            "elf_machine": 40,
+            "name": "lib/armeabi-v7a/libbarhopper_v3.so",
+            "sha256": "b3c162c69e4906b816227ae116bfd8b9ff19cfdd58a3de0c9a9b110e030063e9"
+          },
+          {
+            "bytes": 57416,
+            "elf_class": 1,
+            "elf_machine": 40,
+            "name": "lib/armeabi-v7a/libdartjni.so",
+            "sha256": "f3b2770d90d481228028f37df8cd2c50393ed940e1c26fabebfc6ca0e711cc93"
+          },
+          {
+            "bytes": 5916,
+            "elf_class": 1,
+            "elf_machine": 40,
+            "name": "lib/armeabi-v7a/libdatastore_shared_counter.so",
+            "sha256": "b4a465c02ee3ab581128ce8fedf83b40f6868c73c74b88e98908803229947e6a"
+          },
+          {
+            "bytes": 3191140,
+            "elf_class": 1,
+            "elf_machine": 40,
+            "name": "lib/armeabi-v7a/libflutter_zxing.so",
+            "sha256": "9ed8c5c99a6097d93613bebc99bea7eef0bcd9c941e05e9cda4efc0b8d6f78d5"
+          },
+          {
+            "bytes": 24448,
+            "elf_class": 1,
+            "elf_machine": 40,
+            "name": "lib/armeabi-v7a/libimage_processing_util_jni.so",
+            "sha256": "05973c0cf8e8dd281c8ec505c41814b78b740461056925bb41120594d7c35dcd"
+          },
+          {
+            "bytes": 6739096,
+            "elf_class": 1,
+            "elf_machine": 40,
+            "name": "lib/armeabi-v7a/librive_native.so",
+            "sha256": "c303366ca127edd6bd6434a74fe6a32652b809ddbaed66544a911676c1e06fc4"
+          },
+          {
+            "bytes": 14348,
+            "elf_class": 1,
+            "elf_machine": 40,
+            "name": "lib/armeabi-v7a/libsentry-android.so",
+            "sha256": "2e636458ee3ac11f0d69cb8980008508163f590d401bb9d227ccaf4a5778cb4c"
+          },
+          {
+            "bytes": 587580,
+            "elf_class": 1,
+            "elf_machine": 40,
+            "name": "lib/armeabi-v7a/libsentry.so",
+            "sha256": "b4d12d7f545ed7e97ad0bbbae666ff5e3091f4202a1573cd754f9911bc1a08f3"
+          },
+          {
+            "bytes": 3460,
+            "elf_class": 1,
+            "elf_machine": 40,
+            "name": "lib/armeabi-v7a/libsurface_util_jni.so",
+            "sha256": "78eb0b10e91b819be97cb7daa8c97fb757fa6d07cb80ccb7e92c113b45bda9be"
+          },
+          {
+            "bytes": 5909280,
+            "elf_class": 2,
+            "elf_machine": 62,
+            "name": "lib/x86_64/libbarhopper_v3.so",
+            "sha256": "6c5deea87d962af008fd48c3229db13ab68eef2e9feeccb2df5b33a920c0579a"
+          },
+          {
+            "bytes": 99784,
+            "elf_class": 2,
+            "elf_machine": 62,
+            "name": "lib/x86_64/libdartjni.so",
+            "sha256": "df5c66772bd36a6d591f0c4a5b5fbaf3c8241e5a603d1c85708843b6935edd23"
+          },
+          {
+            "bytes": 7336,
+            "elf_class": 2,
+            "elf_machine": 62,
+            "name": "lib/x86_64/libdatastore_shared_counter.so",
+            "sha256": "ccd1862ef8f854d2322f3ee07adebd107890ded3b7c96b8f3528ac99aab4a4f6"
+          },
+          {
+            "bytes": 38893888,
+            "elf_class": 2,
+            "elf_machine": 62,
+            "name": "lib/x86_64/libflutter.so",
+            "sha256": "b0093fd9d2e66c38ec018c502afe548a41372c631d2675523e99709d57002b74"
+          },
+          {
+            "bytes": 4902024,
+            "elf_class": 2,
+            "elf_machine": 62,
+            "name": "lib/x86_64/libflutter_zxing.so",
+            "sha256": "03dbe73b3c5553fab0a43bd0f17993b96139466fd73c42dee7ceb561f138db97"
+          },
+          {
+            "bytes": 49416,
+            "elf_class": 2,
+            "elf_machine": 62,
+            "name": "lib/x86_64/libimage_processing_util_jni.so",
+            "sha256": "112703727717651e69e91f3ea2c3c2311737ee5809a909c9d342a811b6c7c069"
+          },
+          {
+            "bytes": 8088648,
+            "elf_class": 2,
+            "elf_machine": 62,
+            "name": "lib/x86_64/librive_native.so",
+            "sha256": "628e0a2312fd622bfd0c73519464ade745555b638d7b6dd3f5993f5f53c39f24"
+          },
+          {
+            "bytes": 19384,
+            "elf_class": 2,
+            "elf_machine": 62,
+            "name": "lib/x86_64/libsentry-android.so",
+            "sha256": "1efdccd5dd16eee072832548c27507724bfcd3cab65fd325c087a6e0de54aed1"
+          },
+          {
+            "bytes": 872184,
+            "elf_class": 2,
+            "elf_machine": 62,
+            "name": "lib/x86_64/libsentry.so",
+            "sha256": "771b36a2189b083eb34fb304f98e6681dc174b33ac7a1b5f09e961f64b959dd8"
+          },
+          {
+            "bytes": 1726728,
+            "elf_class": 2,
+            "elf_machine": 62,
+            "name": "lib/x86_64/libsqlite3.so",
+            "sha256": "87a7dbdbd0b11b7053abf9d9cec5f789de6180053f03ab2476082b94620ac360"
+          },
+          {
+            "bytes": 4912,
+            "elf_class": 2,
+            "elf_machine": 62,
+            "name": "lib/x86_64/libsurface_util_jni.so",
+            "sha256": "e5311942b4fce0f7f2505d41150cf9921e558a6368929cb73127450f74dd4fe4"
+          }
+        ],
+        "path": "/home/runner/work/_temp/apk-timing/trees/stock/packages/smooth_app/build/app/outputs/flutter-apk/app-debug.apk",
+        "sha256": "6b0c21aa2f4cda818d9197d6a46106964048b9fed702a6a6dd207e6fa53eaf2a",
+        "signing": {
+          "digests": [
+            "ecb1089a7af8c26c7cc5bff70db27368e0f79d268f81e7f2f42b80d85c1cfae6"
+          ],
+          "dns": [
+            "C=US, O=Android, CN=Android Debug"
+          ],
+          "schemes": {
+            "v1": false,
+            "v2": true,
+            "v3": false,
+            "v4": false
+          },
+          "signers": 1,
+          "verifies": true
+        }
+      },
+      "bazel_critical_path": null,
+      "bazel_profile": null,
+      "cache": {
+        "operations": [
+          {
+            "ancestor_identity": "71827c6d7ad4acde92e0f2b80b6b5372179fa387:51001020337:1:smooth:0:a:stock:cold",
+            "archive_bytes": 4916543772,
+            "cap_bytes": 8589934592,
+            "combined_bytes": 4916545711,
+            "command": "pack",
+            "components": [
+              {
+                "archive_bytes": 4916543772,
+                "archive_sha256": "32c057ba4e97bab1c05d3f95ce3b7bce5311c11ef93548b1ef3a5741a04ea8ad",
+                "base": "tree",
+                "entries": 191781,
+                "file": "stock-cold.tar.zst",
+                "name": "stock-cold",
+                "raw_bytes": 10095501008,
+                "roots": [
+                  {
+                    "base": "runner-temp",
+                    "entries": 22990,
+                    "name": "sdk",
+                    "path": "flutter",
+                    "present": true,
+                    "raw_bytes": 2621781900,
+                    "required": true,
+                    "top_level_directories": []
+                  },
+                  {
+                    "base": "runner-temp",
+                    "entries": 43511,
+                    "name": "pub",
+                    "path": "cache-state/pub",
+                    "present": true,
+                    "raw_bytes": 1077418498,
+                    "required": true,
+                    "top_level_directories": []
+                  },
+                  {
+                    "base": "apk-timing",
+                    "entries": 125279,
+                    "name": "gradle-dependency-cache",
+                    "path": "home/.gradle",
+                    "present": true,
+                    "raw_bytes": 6396297992,
+                    "required": false,
+                    "top_level_directories": [
+                      "caches",
+                      "wrapper"
+                    ]
+                  },
+                  {
+                    "base": "apk-timing",
+                    "entries": 1,
+                    "name": "debug-keystore",
+                    "path": "home/.android/debug.keystore",
+                    "present": true,
+                    "raw_bytes": 2618,
+                    "required": false,
+                    "top_level_directories": []
+                  }
+                ]
+              }
+            ],
+            "duration_seconds": 171.870893,
+            "ended_epoch": 1797925755.4048636,
+            "ended_monotonic_ns": 987730611974,
+            "engine": "stock",
+            "error": null,
+            "head": "71827c6d7ad4acde92e0f2b80b6b5372179fa387",
+            "headroom_bytes": 67108864,
+            "key": "apk-pair-51001020337-1-71827c6d7ad4acde92e0f2b80b6b5372179fa387-smooth-0-a-stock-cold",
+            "manifest_bytes": 1939,
+            "manifest_sha256": "3f7a5bb29678b8a513839e76fde73c1c4289bb4cbd172e314250ab4cdde16e2c",
+            "run_attempt": "1",
+            "run_id": "51001020337",
+            "scenario": "cold",
+            "started_epoch": 1797925583.5339715,
+            "started_monotonic_ns": 815859719018,
+            "status": "ok"
+          }
+        ],
+        "schema": 1
+      },
+      "diagnostics": null,
+      "engine": "stock",
+      "failure_class": null,
+      "lock_diff": null,
+      "name": "smooth / APK pair 0 / AB / a / cold",
+      "order": "AB",
+      "pair": 0,
+      "remote_cache": null,
+      "repository_cache_before": null,
+      "row_id": "0-a-cold",
+      "row_seconds": 624.8,
+      "row_start_epoch": 1797924958.30594,
+      "rules_commit": null,
+      "runner": {
+        "cpu_count": 4,
+        "cpu_model": "INTEL(R) XEON(R) PLATINUM 8573C",
+        "disk_free_bytes_at_prepare": 99123716096,
+        "disk_total_bytes": 154894188544,
+        "machine": "x86_64",
+        "memory_bytes": 16759279616,
+        "os": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+        "run_image_os": "ubuntu24",
+        "run_image_version": "20261129.29.1",
+        "runner_name": "GitHub Actions 1000010941",
+        "system": "Linux"
+      },
+      "scenario": "cold",
+      "timed_build_argv": [
+        "/home/runner/work/_temp/flutter/bin/flutter",
+        "build",
+        "apk",
+        "--debug",
+        "--target-platform",
+        "android-x64",
+        "--target",
+        "lib/entrypoints/android/main_google_play.dart",
+        "--no-pub"
+      ],
+      "validated_apk_seconds": 623.852803,
+      "workflow_clock": {
+        "job_start_epoch": 1797924958.30594,
+        "row_end_epoch": 1797925583.1057866,
+        "row_start_epoch": 1797924958.30594
+      }
+    },
+    {
+      "app_commit": "fe258359104b5b037863f7692ae2a5c5000c2d8d",
+      "arm": "a",
+      "artifact": {
+        "badging": {
+          "compileSdk": "37",
+          "debuggable": true,
+          "minSdk": "26",
+          "native_code": [
+            "arm64-v8a",
+            "armeabi-v7a",
+            "x86_64"
+          ],
+          "package": "org.openfoodfacts.scanner",
+          "targetSdk": "36",
+          "version_name": "0.0.0"
+        },
+        "byte_identity_gate": false,
+        "bytes": 186716939,
+        "kernel_marker_present": false,
+        "kernel_sha256": "d91bd204a944e9849db146840f64f76d70c2d1426298638e7d71cfad643c4383",
+        "member_count": 977,
+        "native_inventory": [
+          {
+            "bytes": 4946720,
+            "elf_class": 2,
+            "elf_machine": 183,
+            "name": "lib/arm64-v8a/libbarhopper_v3.so",
+            "sha256": "ec09597e9eb3aee0eb55ae3366da0d4ba416f5aa35a1af0b3811f50ff46743a1"
+          },
+          {
+            "bytes": 97768,
+            "elf_class": 2,
+            "elf_machine": 183,
+            "name": "lib/arm64-v8a/libdartjni.so",
+            "sha256": "23fc32c5be6b7b3061ba58a539d372a3aa0a22804b845ac3d9e682f327488272"
+          },
+          {
+            "bytes": 7784,
+            "elf_class": 2,
+            "elf_machine": 183,
+            "name": "lib/arm64-v8a/libdatastore_shared_counter.so",
+            "sha256": "178f89a2c6c9234ddf980dd4cd1f3616186a46b2b932aafa6707abd04c5fd76a"
+          },
+          {
+            "bytes": 4944640,
+            "elf_class": 2,
+            "elf_machine": 183,
+            "name": "lib/arm64-v8a/libflutter_zxing.so",
+            "sha256": "308fd9c93b72b5553ffb8edaa5aed7b6c2aeaf9a9bee715dae680b2cc0c851c9"
+          },
+          {
+            "bytes": 32528,
+            "elf_class": 2,
+            "elf_machine": 183,
+            "name": "lib/arm64-v8a/libimage_processing_util_jni.so",
+            "sha256": "0292b063fafccf734472cbb59588e756c2dbca907c72021ba6fbf126385508a2"
+          },
+          {
+            "bytes": 7675336,
+            "elf_class": 2,
+            "elf_machine": 183,
+            "name": "lib/arm64-v8a/librive_native.so",
+            "sha256": "e7c2058854deaee1bf94181d5497745dc9951e7215511a010491df92d183652f"
+          },
+          {
+            "bytes": 19928,
+            "elf_class": 2,
+            "elf_machine": 183,
+            "name": "lib/arm64-v8a/libsentry-android.so",
+            "sha256": "77b8a75435806ba0bfe0b90e969c24eae54555a4d1e8cda52f53e576e3db6c3f"
+          },
+          {
+            "bytes": 887712,
+            "elf_class": 2,
+            "elf_machine": 183,
+            "name": "lib/arm64-v8a/libsentry.so",
+            "sha256": "883130c1358992f83c3ea00cfea5932f638947b3b1f31830a0ed9b71ac7fbe60"
+          },
+          {
+            "bytes": 4896,
+            "elf_class": 2,
+            "elf_machine": 183,
+            "name": "lib/arm64-v8a/libsurface_util_jni.so",
+            "sha256": "a5c9d1928ea92ec7a94dff8cf666e7739cd734198b9f0ae1d4e28ea3c86516ba"
+          },
+          {
+            "bytes": 3244440,
+            "elf_class": 1,
+            "elf_machine": 40,
+            "name": "lib/armeabi-v7a/libbarhopper_v3.so",
+            "sha256": "b3c162c69e4906b816227ae116bfd8b9ff19cfdd58a3de0c9a9b110e030063e9"
+          },
+          {
+            "bytes": 57416,
+            "elf_class": 1,
+            "elf_machine": 40,
+            "name": "lib/armeabi-v7a/libdartjni.so",
+            "sha256": "f3b2770d90d481228028f37df8cd2c50393ed940e1c26fabebfc6ca0e711cc93"
+          },
+          {
+            "bytes": 5916,
+            "elf_class": 1,
+            "elf_machine": 40,
+            "name": "lib/armeabi-v7a/libdatastore_shared_counter.so",
+            "sha256": "b4a465c02ee3ab581128ce8fedf83b40f6868c73c74b88e98908803229947e6a"
+          },
+          {
+            "bytes": 3191140,
+            "elf_class": 1,
+            "elf_machine": 40,
+            "name": "lib/armeabi-v7a/libflutter_zxing.so",
+            "sha256": "9ed8c5c99a6097d93613bebc99bea7eef0bcd9c941e05e9cda4efc0b8d6f78d5"
+          },
+          {
+            "bytes": 24448,
+            "elf_class": 1,
+            "elf_machine": 40,
+            "name": "lib/armeabi-v7a/libimage_processing_util_jni.so",
+            "sha256": "05973c0cf8e8dd281c8ec505c41814b78b740461056925bb41120594d7c35dcd"
+          },
+          {
+            "bytes": 6739096,
+            "elf_class": 1,
+            "elf_machine": 40,
+            "name": "lib/armeabi-v7a/librive_native.so",
+            "sha256": "c303366ca127edd6bd6434a74fe6a32652b809ddbaed66544a911676c1e06fc4"
+          },
+          {
+            "bytes": 14348,
+            "elf_class": 1,
+            "elf_machine": 40,
+            "name": "lib/armeabi-v7a/libsentry-android.so",
+            "sha256": "2e636458ee3ac11f0d69cb8980008508163f590d401bb9d227ccaf4a5778cb4c"
+          },
+          {
+            "bytes": 587580,
+            "elf_class": 1,
+            "elf_machine": 40,
+            "name": "lib/armeabi-v7a/libsentry.so",
+            "sha256": "b4d12d7f545ed7e97ad0bbbae666ff5e3091f4202a1573cd754f9911bc1a08f3"
+          },
+          {
+            "bytes": 3460,
+            "elf_class": 1,
+            "elf_machine": 40,
+            "name": "lib/armeabi-v7a/libsurface_util_jni.so",
+            "sha256": "78eb0b10e91b819be97cb7daa8c97fb757fa6d07cb80ccb7e92c113b45bda9be"
+          },
+          {
+            "bytes": 5909280,
+            "elf_class": 2,
+            "elf_machine": 62,
+            "name": "lib/x86_64/libbarhopper_v3.so",
+            "sha256": "6c5deea87d962af008fd48c3229db13ab68eef2e9feeccb2df5b33a920c0579a"
+          },
+          {
+            "bytes": 99784,
+            "elf_class": 2,
+            "elf_machine": 62,
+            "name": "lib/x86_64/libdartjni.so",
+            "sha256": "df5c66772bd36a6d591f0c4a5b5fbaf3c8241e5a603d1c85708843b6935edd23"
+          },
+          {
+            "bytes": 7336,
+            "elf_class": 2,
+            "elf_machine": 62,
+            "name": "lib/x86_64/libdatastore_shared_counter.so",
+            "sha256": "ccd1862ef8f854d2322f3ee07adebd107890ded3b7c96b8f3528ac99aab4a4f6"
+          },
+          {
+            "bytes": 38893888,
+            "elf_class": 2,
+            "elf_machine": 62,
+            "name": "lib/x86_64/libflutter.so",
+            "sha256": "b0093fd9d2e66c38ec018c502afe548a41372c631d2675523e99709d57002b74"
+          },
+          {
+            "bytes": 4902024,
+            "elf_class": 2,
+            "elf_machine": 62,
+            "name": "lib/x86_64/libflutter_zxing.so",
+            "sha256": "03dbe73b3c5553fab0a43bd0f17993b96139466fd73c42dee7ceb561f138db97"
+          },
+          {
+            "bytes": 49416,
+            "elf_class": 2,
+            "elf_machine": 62,
+            "name": "lib/x86_64/libimage_processing_util_jni.so",
+            "sha256": "112703727717651e69e91f3ea2c3c2311737ee5809a909c9d342a811b6c7c069"
+          },
+          {
+            "bytes": 8088648,
+            "elf_class": 2,
+            "elf_machine": 62,
+            "name": "lib/x86_64/librive_native.so",
+            "sha256": "628e0a2312fd622bfd0c73519464ade745555b638d7b6dd3f5993f5f53c39f24"
+          },
+          {
+            "bytes": 19384,
+            "elf_class": 2,
+            "elf_machine": 62,
+            "name": "lib/x86_64/libsentry-android.so",
+            "sha256": "1efdccd5dd16eee072832548c27507724bfcd3cab65fd325c087a6e0de54aed1"
+          },
+          {
+            "bytes": 872184,
+            "elf_class": 2,
+            "elf_machine": 62,
+            "name": "lib/x86_64/libsentry.so",
+            "sha256": "771b36a2189b083eb34fb304f98e6681dc174b33ac7a1b5f09e961f64b959dd8"
+          },
+          {
+            "bytes": 1726728,
+            "elf_class": 2,
+            "elf_machine": 62,
+            "name": "lib/x86_64/libsqlite3.so",
+            "sha256": "87a7dbdbd0b11b7053abf9d9cec5f789de6180053f03ab2476082b94620ac360"
+          },
+          {
+            "bytes": 4912,
+            "elf_class": 2,
+            "elf_machine": 62,
+            "name": "lib/x86_64/libsurface_util_jni.so",
+            "sha256": "e5311942b4fce0f7f2505d41150cf9921e558a6368929cb73127450f74dd4fe4"
+          }
+        ],
+        "path": "/home/runner/work/_temp/apk-timing/trees/stock/packages/smooth_app/build/app/outputs/flutter-apk/app-debug.apk",
+        "sha256": "6b0c21aa2f4cda818d9197d6a46106964048b9fed702a6a6dd207e6fa53eaf2a",
+        "signing": {
+          "digests": [
+            "ecb1089a7af8c26c7cc5bff70db27368e0f79d268f81e7f2f42b80d85c1cfae6"
+          ],
+          "dns": [
+            "C=US, O=Android, CN=Android Debug"
+          ],
+          "schemes": {
+            "v1": false,
+            "v2": true,
+            "v3": false,
+            "v4": false
+          },
+          "signers": 1,
+          "verifies": true
+        }
+      },
+      "bazel_critical_path": null,
+      "bazel_profile": null,
+      "cache": {
+        "operations": [
+          {
+            "ancestor_identity": "71827c6d7ad4acde92e0f2b80b6b5372179fa387:51001020337:1:smooth:0:a:stock:cold",
+            "archive_bytes": 4916543772,
+            "cap_bytes": 8589934592,
+            "combined_bytes": 4916545711,
+            "command": "restore",
+            "components": [
+              {
+                "archive_bytes": 4916543772,
+                "archive_sha256": "32c057ba4e97bab1c05d3f95ce3b7bce5311c11ef93548b1ef3a5741a04ea8ad",
+                "entries": 191781,
+                "file": "stock-cold.tar.zst",
+                "raw_bytes": 10095501008,
+                "roots": [
+                  {
+                    "base": "runner-temp",
+                    "entries": 22990,
+                    "name": "sdk",
+                    "path": "flutter",
+                    "present": true,
+                    "raw_bytes": 2621781900,
+                    "required": true,
+                    "top_level_directories": []
+                  },
+                  {
+                    "base": "runner-temp",
+                    "entries": 43511,
+                    "name": "pub",
+                    "path": "cache-state/pub",
+                    "present": true,
+                    "raw_bytes": 1077418498,
+                    "required": true,
+                    "top_level_directories": []
+                  },
+                  {
+                    "base": "apk-timing",
+                    "entries": 125279,
+                    "name": "gradle-dependency-cache",
+                    "path": "home/.gradle",
+                    "present": true,
+                    "raw_bytes": 6396297992,
+                    "required": false,
+                    "top_level_directories": [
+                      "caches",
+                      "wrapper"
+                    ]
+                  },
+                  {
+                    "base": "apk-timing",
+                    "entries": 1,
+                    "name": "debug-keystore",
+                    "path": "home/.android/debug.keystore",
+                    "present": true,
+                    "raw_bytes": 2618,
+                    "required": false,
+                    "top_level_directories": []
+                  }
+                ]
+              }
+            ],
+            "duration_seconds": 129.975609,
+            "ended_epoch": 1797925922.3428433,
+            "ended_monotonic_ns": 1154668592220,
+            "engine": "stock",
+            "error": null,
+            "head": "71827c6d7ad4acde92e0f2b80b6b5372179fa387",
+            "headroom_bytes": 67108864,
+            "key": "apk-pair-51001020337-1-71827c6d7ad4acde92e0f2b80b6b5372179fa387-smooth-0-a-stock-cold",
+            "manifest_bytes": 1939,
+            "manifest_sha256": "3f7a5bb29678b8a513839e76fde73c1c4289bb4cbd172e314250ab4cdde16e2c",
+            "run_attempt": "1",
+            "run_id": "51001020337",
+            "scenario": "warm",
+            "started_epoch": 1797925792.3672361,
+            "started_monotonic_ns": 1024692983654,
+            "status": "ok"
+          },
+          {
+            "command": "pack",
+            "components": [],
+            "duration_seconds": 0.000123,
+            "ended_epoch": 1797926111.9297886,
+            "ended_monotonic_ns": 1344255535418,
+            "engine": "stock",
+            "error": null,
+            "head": "71827c6d7ad4acde92e0f2b80b6b5372179fa387",
+            "reason": "only the arm's cold row publishes its seed",
+            "run_attempt": "1",
+            "run_id": "51001020337",
+            "scenario": "warm",
+            "started_epoch": 1797926111.9296653,
+            "started_monotonic_ns": 1344255412732,
+            "status": "skipped"
+          }
+        ],
+        "schema": 1
+      },
+      "diagnostics": null,
+      "engine": "stock",
+      "failure_class": null,
+      "lock_diff": null,
+      "name": "smooth / APK pair 0 / AB / a / warm",
+      "order": "AB",
+      "pair": 0,
+      "remote_cache": null,
+      "repository_cache_before": null,
+      "row_id": "0-a-warm",
+      "row_seconds": 354.641,
+      "row_start_epoch": 1797925757.19012,
+      "rules_commit": null,
+      "runner": {
+        "cpu_count": 4,
+        "cpu_model": "INTEL(R) XEON(R) PLATINUM 8573C",
+        "disk_free_bytes_at_prepare": 94203146240,
+        "disk_total_bytes": 154894188544,
+        "machine": "x86_64",
+        "memory_bytes": 16759279616,
+        "os": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+        "run_image_os": "ubuntu24",
+        "run_image_version": "20261129.29.1",
+        "runner_name": "GitHub Actions 1000010941",
+        "system": "Linux"
+      },
+      "scenario": "warm",
+      "timed_build_argv": [
+        "/home/runner/work/_temp/flutter/bin/flutter",
+        "build",
+        "apk",
+        "--debug",
+        "--target-platform",
+        "android-x64",
+        "--target",
+        "lib/entrypoints/android/main_google_play.dart",
+        "--no-pub"
+      ],
+      "validated_apk_seconds": 354.324227,
+      "workflow_clock": {
+        "cache_download_end_epoch": 1797925922.3948472,
+        "cache_download_start_epoch": 1797925792.322717,
+        "cache_expected_key": "apk-pair-51001020337-1-71827c6d7ad4acde92e0f2b80b6b5372179fa387-smooth-0-a-stock-cold",
+        "cache_hit": true,
+        "cache_matched_key": "apk-pair-51001020337-1-71827c6d7ad4acde92e0f2b80b6b5372179fa387-smooth-0-a-stock-cold",
+        "job_start_epoch": 1797925757.19012,
+        "row_end_epoch": 1797926111.8307445,
+        "row_start_epoch": 1797925757.19012
+      }
+    },
+    {
+      "app_commit": "fe258359104b5b037863f7692ae2a5c5000c2d8d",
+      "arm": "b",
+      "artifact": {
+        "badging": {
+          "compileSdk": "37",
+          "debuggable": true,
+          "minSdk": "26",
+          "native_code": [
+            "x86_64"
+          ],
+          "package": "org.openfoodfacts.scanner",
+          "targetSdk": "36",
+          "version_name": "0.0.0"
+        },
+        "byte_identity_gate": false,
+        "bytes": 304435113,
+        "kernel_marker_present": false,
+        "kernel_sha256": "00a6cd13228472bdeaa260d1bee4a63a2a32213536c193e709f0c80ba122e0cb",
+        "member_count": 866,
+        "native_inventory": [
+          {
+            "bytes": 49416,
+            "elf_class": 2,
+            "elf_machine": 62,
+            "name": "lib/x86_64/libimage_processing_util_jni.so",
+            "sha256": "112703727717651e69e91f3ea2c3c2311737ee5809a909c9d342a811b6c7c069"
+          },
+          {
+            "bytes": 4912,
+            "elf_class": 2,
+            "elf_machine": 62,
+            "name": "lib/x86_64/libsurface_util_jni.so",
+            "sha256": "e5311942b4fce0f7f2505d41150cf9921e558a6368929cb73127450f74dd4fe4"
+          },
+          {
+            "bytes": 5909280,
+            "elf_class": 2,
+            "elf_machine": 62,
+            "name": "lib/x86_64/libbarhopper_v3.so",
+            "sha256": "6c5deea87d962af008fd48c3229db13ab68eef2e9feeccb2df5b33a920c0579a"
+          },
+          {
+            "bytes": 19384,
+            "elf_class": 2,
+            "elf_machine": 62,
+            "name": "lib/x86_64/libsentry-android.so",
+            "sha256": "1efdccd5dd16eee072832548c27507724bfcd3cab65fd325c087a6e0de54aed1"
+          },
+          {
+            "bytes": 872184,
+            "elf_class": 2,
+            "elf_machine": 62,
+            "name": "lib/x86_64/libsentry.so",
+            "sha256": "771b36a2189b083eb34fb304f98e6681dc174b33ac7a1b5f09e961f64b959dd8"
+          },
+          {
+            "bytes": 9424,
+            "elf_class": 2,
+            "elf_machine": 62,
+            "name": "lib/x86_64/libdatastore_shared_counter.so",
+            "sha256": "c3973140a0e6144a83e7dd7ee3c4e161f42181591feda254e12c8395d3bbacd0"
+          },
+          {
+            "bytes": 38893888,
+            "elf_class": 2,
+            "elf_machine": 62,
+            "name": "lib/x86_64/libflutter.so",
+            "sha256": "b0093fd9d2e66c38ec018c502afe548a41372c631d2675523e99709d57002b74"
+          },
+          {
+            "bytes": 2738704,
+            "elf_class": 2,
+            "elf_machine": 62,
+            "name": "lib/x86_64/libflutter_zxing.so",
+            "sha256": "7714cbce4d6c33e87b83255c769862a9cc3c61ade8237cf1426c355dd023b624"
+          },
+          {
+            "bytes": 99784,
+            "elf_class": 2,
+            "elf_machine": 62,
+            "name": "lib/x86_64/libdartjni.so",
+            "sha256": "5c972450ab08aefbc83adf5874d06abf60a73e1c4ac863750fad1ec2113d914f"
+          },
+          {
+            "bytes": 9650024,
+            "elf_class": 2,
+            "elf_machine": 62,
+            "name": "lib/x86_64/librive_native.so",
+            "sha256": "08dda215bda37b7479d358b03e920cffa1de3ec9a1aefe7eae724b8a73a409d4"
+          },
+          {
+            "bytes": 1826592,
+            "elf_class": 2,
+            "elf_machine": 62,
+            "name": "lib/x86_64/libsqlite3.so",
+            "sha256": "ff28e78c5b790b3eafc15ceface32c3f5626ef80f622a726c60b0b802825699a"
+          }
+        ],
+        "path": "/home/runner/work/_temp/apk-timing/trees/bazel/bazel-out/k8-fastbuild/bin/packages/smooth_app/android/app/smooth_app.apk",
+        "sha256": "2c3089afd51937c6c50f0f7f6a7febf68c607f0f0fc5e1f7f266870afbdc1313",
+        "signing": {
+          "digests": [
+            "6379ddb41110a3f38dc9cd0855ffdb099184c749a6ddf64b7f67e4a3da5674d7"
+          ],
+          "dns": [
+            "CN=Android Debug, O=Android, C=US"
+          ],
+          "schemes": {
+            "v1": false,
+            "v2": true,
+            "v3": true,
+            "v4": false
+          },
+          "signers": 1,
+          "verifies": true
+        }
+      },
+      "bazel_critical_path": {
+        "components": [
+          {
+            "duration_seconds": 3.009,
+            "name": "Launch Blaze"
+          },
+          {
+            "duration_seconds": 5.232,
+            "name": "Initialize command"
+          },
+          {
+            "duration_seconds": 0.832,
+            "name": "Evaluate target patterns"
+          },
+          {
+            "duration_seconds": 1141.402,
+            "name": "Load, analyze dependencies and build artifacts"
+          },
+          {
+            "duration_seconds": 0.52,
+            "name": "Complete build"
+          }
+        ],
+        "seconds": 913.13,
+        "source": "final Bazel INFO summary",
+        "status": "available"
+      },
+      "bazel_profile": {
+        "action_processing_semantics": "action-processing spans only; remote cache checks are excluded; cached-versus-executed status is not explicit",
+        "build_phase_components": [
+          {
+            "duration_seconds": 3.009,
+            "name": "Launch Blaze"
+          },
+          {
+            "duration_seconds": 5.232,
+            "name": "Initialize command"
+          },
+          {
+            "duration_seconds": 0.832,
+            "name": "Evaluate target patterns"
+          },
+          {
+            "duration_seconds": 1141.402,
+            "name": "Load, analyze dependencies and build artifacts"
+          },
+          {
+            "duration_seconds": 0.52,
+            "name": "Complete build"
+          }
+        ],
+        "cache_hit_distinction": "unavailable",
+        "mnemonics": {
+          "AndroidZipAlign": {
+            "count": 2,
+            "duration_seconds": 36.316,
+            "local_count": 0,
+            "local_duration_seconds": 0.0,
+            "remote_count": 0,
+            "remote_duration_seconds": 0.0,
+            "unknown_location_count": 2,
+            "unknown_location_duration_seconds": 36.316
+          },
+          "ApkBuilder": {
+            "count": 2,
+            "duration_seconds": 15.378,
+            "local_count": 0,
+            "local_duration_seconds": 0.0,
+            "remote_count": 0,
+            "remote_duration_seconds": 0.0,
+            "unknown_location_count": 2,
+            "unknown_location_duration_seconds": 15.378
+          },
+          "ApkSignerTool": {
+            "count": 2,
+            "duration_seconds": 40.74,
+            "local_count": 0,
+            "local_duration_seconds": 0.0,
+            "remote_count": 0,
+            "remote_duration_seconds": 0.0,
+            "unknown_location_count": 2,
+            "unknown_location_duration_seconds": 40.74
+          },
+          "DartJitKernel": {
+            "count": 1,
+            "duration_seconds": 115.659,
+            "local_count": 0,
+            "local_duration_seconds": 0.0,
+            "remote_count": 0,
+            "remote_duration_seconds": 0.0,
+            "unknown_location_count": 1,
+            "unknown_location_duration_seconds": 115.659
+          },
+          "Desugar": {
+            "count": 187,
+            "duration_seconds": 6841.533,
+            "local_count": 0,
+            "local_duration_seconds": 0.0,
+            "remote_count": 0,
+            "remote_duration_seconds": 0.0,
+            "unknown_location_count": 187,
+            "unknown_location_duration_seconds": 6841.533
+          },
+          "DexBuilder": {
+            "count": 187,
+            "duration_seconds": 13445.036,
+            "local_count": 0,
+            "local_duration_seconds": 0.0,
+            "remote_count": 0,
+            "remote_duration_seconds": 0.0,
+            "unknown_location_count": 187,
+            "unknown_location_duration_seconds": 13445.036
+          },
+          "FlutterAssetBundle": {
+            "count": 0,
+            "duration_seconds": 0.0,
+            "local_count": 0,
+            "local_duration_seconds": 0.0,
+            "remote_count": 0,
+            "remote_duration_seconds": 0.0,
+            "unknown_location_count": 0,
+            "unknown_location_duration_seconds": 0.0
+          },
+          "FlutterAssetCopy": {
+            "count": 1,
+            "duration_seconds": 15.56,
+            "local_count": 0,
+            "local_duration_seconds": 0.0,
+            "remote_count": 0,
+            "remote_duration_seconds": 0.0,
+            "unknown_location_count": 1,
+            "unknown_location_duration_seconds": 15.56
+          },
+          "Javac": {
+            "count": 97,
+            "duration_seconds": 3436.327,
+            "local_count": 0,
+            "local_duration_seconds": 0.0,
+            "remote_count": 0,
+            "remote_duration_seconds": 0.0,
+            "unknown_location_count": 97,
+            "unknown_location_duration_seconds": 3436.327
+          },
+          "KotlinCompile": {
+            "count": 19,
+            "duration_seconds": 1592.494,
+            "local_count": 0,
+            "local_duration_seconds": 0.0,
+            "remote_count": 0,
+            "remote_duration_seconds": 0.0,
+            "unknown_location_count": 19,
+            "unknown_location_duration_seconds": 1592.494
+          },
+          "PackageAndroidResources": {
+            "count": 1,
+            "duration_seconds": 33.541,
+            "local_count": 0,
+            "local_duration_seconds": 0.0,
+            "remote_count": 0,
+            "remote_duration_seconds": 0.0,
+            "unknown_location_count": 1,
+            "unknown_location_duration_seconds": 33.541
+          }
+        },
+        "status": "available"
+      },
+      "cache": {
+        "operations": [
+          {
+            "ancestor_identity": "71827c6d7ad4acde92e0f2b80b6b5372179fa387:51001020337:1:smooth:0:b:bazel:cold",
+            "archive_bytes": 1924611935,
+            "cap_bytes": 3221225472,
+            "combined_bytes": 1924613781,
+            "command": "pack",
+            "components": [
+              {
+                "archive_bytes": 1924611935,
+                "archive_sha256": "6d996dc86f2ac0b3e375cb5c40e9ab5b8824bcfea5d32246e0ce9528814f4a41",
+                "base": "tree",
+                "entries": 65383,
+                "file": "bazel-cold.tar.zst",
+                "name": "bazel-cold",
+                "raw_bytes": 3202595249,
+                "roots": [
+                  {
+                    "base": "runner-temp",
+                    "entries": 22990,
+                    "name": "sdk",
+                    "path": "flutter",
+                    "present": true,
+                    "raw_bytes": 2621781938,
+                    "required": true,
+                    "top_level_directories": []
+                  },
+                  {
+                    "base": "runner-temp",
+                    "entries": 42381,
+                    "name": "pub",
+                    "path": "cache-state/pub",
+                    "present": true,
+                    "raw_bytes": 507956478,
+                    "required": true,
+                    "top_level_directories": []
+                  },
+                  {
+                    "base": "runner-temp",
+                    "entries": 11,
+                    "name": "bazelisk",
+                    "path": "cache-state/bazelisk",
+                    "present": true,
+                    "raw_bytes": 65942601,
+                    "required": true,
+                    "top_level_directories": []
+                  },
+                  {
+                    "base": "runner-temp",
+                    "entries": 1,
+                    "name": "bazel-binary",
+                    "path": "bazel",
+                    "present": true,
+                    "raw_bytes": 6914232,
+                    "required": true,
+                    "top_level_directories": []
+                  }
+                ]
+              }
+            ],
+            "duration_seconds": 53.788551,
+            "ended_epoch": 1797927507.1368968,
+            "ended_monotonic_ns": 2739462645108,
+            "engine": "bazel",
+            "error": null,
+            "head": "71827c6d7ad4acde92e0f2b80b6b5372179fa387",
+            "headroom_bytes": 67108864,
+            "key": "apk-pair-51001020337-1-71827c6d7ad4acde92e0f2b80b6b5372179fa387-smooth-0-b-bazel-cold",
+            "manifest_bytes": 1846,
+            "manifest_sha256": "e04422a8f36dc71ac873bafa6ed0e1dbd72faa661e6200da6d09b9840e486674",
+            "run_attempt": "1",
+            "run_id": "51001020337",
+            "scenario": "cold",
+            "started_epoch": 1797927453.348346,
+            "started_monotonic_ns": 2685674093998,
+            "status": "ok"
+          }
+        ],
+        "schema": 1
+      },
+      "diagnostics": null,
+      "engine": "bazel",
+      "failure_class": null,
+      "lock_diff": {
+        "diff_stat": "no change",
+        "lock_sha256": "4526deb948b48f9f326b9a6d65f8d9ed1773a76c837ca770004c42b8ec3a6f23",
+        "regenerated": false
+      },
+      "name": "smooth / APK pair 0 / AB / b / cold",
+      "order": "AB",
+      "pair": 0,
+      "remote_cache": {
+        "accept_cached": false,
+        "disk_cache": false,
+        "download_outputs": "toplevel",
+        "rc_mode": "0o600",
+        "remote_execution": false,
+        "salt": "51001020337/1/smooth/0/b",
+        "scrubbing_sha256": "2704151681ba776fcb7986549bdf4214e8276257d90f23d62b1d71289bb2c931",
+        "upload_async": false,
+        "upload_local_results": true
+      },
+      "repository_cache_before": {
+        "content_addressable": {
+          "bytes": 0,
+          "files": 0
+        },
+        "contents": {
+          "bytes": 0,
+          "files": 0
+        }
+      },
+      "row_id": "0-b-cold",
+      "row_seconds": 1307.096,
+      "row_start_epoch": 1797926146.1534138,
+      "rules_commit": "fb511dcc1f906394cbca006179f3363aaf97629a",
+      "runner": {
+        "cpu_count": 4,
+        "cpu_model": "INTEL(R) XEON(R) PLATINUM 8573C",
+        "disk_free_bytes_at_prepare": 94178648064,
+        "disk_total_bytes": 154894188544,
+        "machine": "x86_64",
+        "memory_bytes": 16759279616,
+        "os": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+        "run_image_os": "ubuntu24",
+        "run_image_version": "20261129.29.1",
+        "runner_name": "GitHub Actions 1000010941",
+        "system": "Linux"
+      },
+      "scenario": "cold",
+      "timed_build_argv": [
+        "/home/runner/work/_temp/bazel",
+        "--nosystem_rc",
+        "--nohome_rc",
+        "--noworkspace_rc",
+        "--output_base=/home/runner/work/_temp/apk-timing/bazel-output-base",
+        "--bazelrc=/home/runner/work/_temp/apk-timing/remote-cache.bazelrc",
+        "build",
+        "--disk_cache=",
+        "--downloader_config=/home/runner/work/rules-flutter-apk-benchmarks/rules-flutter-apk-benchmarks/app/.ci-rules/.bazelrc.android.downloader",
+        "--repository_cache=/home/runner/work/_temp/apk-timing/repository-cache",
+        "--repo_env=FLUTTER_ROOT=/home/runner/work/_temp/flutter",
+        "--repo_env=ANDROID_HOME=/usr/local/lib/android/sdk",
+        "--repo_env=ANDROID_NDK_HOME=/usr/local/lib/android/sdk/ndk/28.2.13676358",
+        "--android_platforms=@rules_android//:x86_64",
+        "--@androidsdk//:api_level=37.0",
+        "--@rules_flutter_core//flutter:mode=debug",
+        "-c",
+        "fastbuild",
+        "--merge_android_manifest_permissions",
+        "--tool_java_language_version=17",
+        "--tool_java_runtime_version=remotejdk_17",
+        "--java_language_version=17",
+        "--java_runtime_version=remotejdk_17",
+        "--desugar_java8_libs",
+        "--color=no",
+        "--curses=no",
+        "--jobs=128",
+        "--experimental_record_metrics_for_all_mnemonics",
+        "--@@protobuf+//bazel/toolchains:prefer_prebuilt_protoc",
+        "--profile=[temporary]",
+        "--worker_quit_after_build",
+        "--experimental_remote_scrubbing_config=/home/runner/work/_temp/apk-timing/remote-scrubbing.textproto",
+        "--remote_executor=",
+        "--remote_accept_cached=false",
+        "--remote_upload_local_results=true",
+        "--remote_cache_async=false",
+        "--remote_download_outputs=toplevel",
+        "--announce_rc=false",
+        "--nobuild_event_json_file_path_conversion",
+        "--build_event_json_file=/home/runner/work/_temp/apk-timing/logs/bep.json",
+        "--lockfile_mode=error",
+        "//packages/smooth_app/android/app:smooth_app"
+      ],
+      "validated_apk_seconds": 1293.419718,
+      "workflow_clock": {
+        "job_start_epoch": 1797926146.1534138,
+        "row_end_epoch": 1797927453.2499025,
+        "row_start_epoch": 1797926146.1534138
+      }
+    },
+    {
+      "app_commit": "fe258359104b5b037863f7692ae2a5c5000c2d8d",
+      "arm": "b",
+      "artifact": {
+        "badging": {
+          "compileSdk": "37",
+          "debuggable": true,
+          "minSdk": "26",
+          "native_code": [
+            "x86_64"
+          ],
+          "package": "org.openfoodfacts.scanner",
+          "targetSdk": "36",
+          "version_name": "0.0.0"
+        },
+        "byte_identity_gate": false,
+        "bytes": 304435113,
+        "kernel_marker_present": false,
+        "kernel_sha256": "00a6cd13228472bdeaa260d1bee4a63a2a32213536c193e709f0c80ba122e0cb",
+        "member_count": 866,
+        "native_inventory": [
+          {
+            "bytes": 49416,
+            "elf_class": 2,
+            "elf_machine": 62,
+            "name": "lib/x86_64/libimage_processing_util_jni.so",
+            "sha256": "112703727717651e69e91f3ea2c3c2311737ee5809a909c9d342a811b6c7c069"
+          },
+          {
+            "bytes": 4912,
+            "elf_class": 2,
+            "elf_machine": 62,
+            "name": "lib/x86_64/libsurface_util_jni.so",
+            "sha256": "e5311942b4fce0f7f2505d41150cf9921e558a6368929cb73127450f74dd4fe4"
+          },
+          {
+            "bytes": 5909280,
+            "elf_class": 2,
+            "elf_machine": 62,
+            "name": "lib/x86_64/libbarhopper_v3.so",
+            "sha256": "6c5deea87d962af008fd48c3229db13ab68eef2e9feeccb2df5b33a920c0579a"
+          },
+          {
+            "bytes": 19384,
+            "elf_class": 2,
+            "elf_machine": 62,
+            "name": "lib/x86_64/libsentry-android.so",
+            "sha256": "1efdccd5dd16eee072832548c27507724bfcd3cab65fd325c087a6e0de54aed1"
+          },
+          {
+            "bytes": 872184,
+            "elf_class": 2,
+            "elf_machine": 62,
+            "name": "lib/x86_64/libsentry.so",
+            "sha256": "771b36a2189b083eb34fb304f98e6681dc174b33ac7a1b5f09e961f64b959dd8"
+          },
+          {
+            "bytes": 9424,
+            "elf_class": 2,
+            "elf_machine": 62,
+            "name": "lib/x86_64/libdatastore_shared_counter.so",
+            "sha256": "c3973140a0e6144a83e7dd7ee3c4e161f42181591feda254e12c8395d3bbacd0"
+          },
+          {
+            "bytes": 38893888,
+            "elf_class": 2,
+            "elf_machine": 62,
+            "name": "lib/x86_64/libflutter.so",
+            "sha256": "b0093fd9d2e66c38ec018c502afe548a41372c631d2675523e99709d57002b74"
+          },
+          {
+            "bytes": 2738704,
+            "elf_class": 2,
+            "elf_machine": 62,
+            "name": "lib/x86_64/libflutter_zxing.so",
+            "sha256": "7714cbce4d6c33e87b83255c769862a9cc3c61ade8237cf1426c355dd023b624"
+          },
+          {
+            "bytes": 99784,
+            "elf_class": 2,
+            "elf_machine": 62,
+            "name": "lib/x86_64/libdartjni.so",
+            "sha256": "5c972450ab08aefbc83adf5874d06abf60a73e1c4ac863750fad1ec2113d914f"
+          },
+          {
+            "bytes": 9650024,
+            "elf_class": 2,
+            "elf_machine": 62,
+            "name": "lib/x86_64/librive_native.so",
+            "sha256": "08dda215bda37b7479d358b03e920cffa1de3ec9a1aefe7eae724b8a73a409d4"
+          },
+          {
+            "bytes": 1826592,
+            "elf_class": 2,
+            "elf_machine": 62,
+            "name": "lib/x86_64/libsqlite3.so",
+            "sha256": "ff28e78c5b790b3eafc15ceface32c3f5626ef80f622a726c60b0b802825699a"
+          }
+        ],
+        "path": "/home/runner/work/_temp/apk-timing/trees/bazel/bazel-out/k8-fastbuild/bin/packages/smooth_app/android/app/smooth_app.apk",
+        "sha256": "2c3089afd51937c6c50f0f7f6a7febf68c607f0f0fc5e1f7f266870afbdc1313",
+        "signing": {
+          "digests": [
+            "6379ddb41110a3f38dc9cd0855ffdb099184c749a6ddf64b7f67e4a3da5674d7"
+          ],
+          "dns": [
+            "CN=Android Debug, O=Android, C=US"
+          ],
+          "schemes": {
+            "v1": false,
+            "v2": true,
+            "v3": true,
+            "v4": false
+          },
+          "signers": 1,
+          "verifies": true
+        }
+      },
+      "bazel_critical_path": {
+        "components": [
+          {
+            "duration_seconds": 2.975,
+            "name": "Launch Blaze"
+          },
+          {
+            "duration_seconds": 5.198,
+            "name": "Initialize command"
+          },
+          {
+            "duration_seconds": 1.009,
+            "name": "Evaluate target patterns"
+          },
+          {
+            "duration_seconds": 141.962,
+            "name": "Load, analyze dependencies and build artifacts"
+          },
+          {
+            "duration_seconds": 0.015,
+            "name": "Complete build"
+          }
+        ],
+        "seconds": 40.63,
+        "source": "final Bazel INFO summary",
+        "status": "available"
+      },
+      "bazel_profile": {
+        "action_processing_semantics": "action-processing spans only; remote cache checks are excluded; cached-versus-executed status is not explicit",
+        "build_phase_components": [
+          {
+            "duration_seconds": 2.975,
+            "name": "Launch Blaze"
+          },
+          {
+            "duration_seconds": 5.198,
+            "name": "Initialize command"
+          },
+          {
+            "duration_seconds": 1.009,
+            "name": "Evaluate target patterns"
+          },
+          {
+            "duration_seconds": 141.962,
+            "name": "Load, analyze dependencies and build artifacts"
+          },
+          {
+            "duration_seconds": 0.015,
+            "name": "Complete build"
+          }
+        ],
+        "cache_hit_distinction": "unavailable",
+        "mnemonics": {
+          "AndroidZipAlign": {
+            "count": 0,
+            "duration_seconds": 0.0,
+            "local_count": 0,
+            "local_duration_seconds": 0.0,
+            "remote_count": 0,
+            "remote_duration_seconds": 0.0,
+            "unknown_location_count": 0,
+            "unknown_location_duration_seconds": 0.0
+          },
+          "ApkBuilder": {
+            "count": 0,
+            "duration_seconds": 0.0,
+            "local_count": 0,
+            "local_duration_seconds": 0.0,
+            "remote_count": 0,
+            "remote_duration_seconds": 0.0,
+            "unknown_location_count": 0,
+            "unknown_location_duration_seconds": 0.0
+          },
+          "ApkSignerTool": {
+            "count": 1,
+            "duration_seconds": 14.365,
+            "local_count": 0,
+            "local_duration_seconds": 0.0,
+            "remote_count": 0,
+            "remote_duration_seconds": 0.0,
+            "unknown_location_count": 1,
+            "unknown_location_duration_seconds": 14.365
+          },
+          "DartJitKernel": {
+            "count": 1,
+            "duration_seconds": 0.561,
+            "local_count": 0,
+            "local_duration_seconds": 0.0,
+            "remote_count": 0,
+            "remote_duration_seconds": 0.0,
+            "unknown_location_count": 1,
+            "unknown_location_duration_seconds": 0.561
+          },
+          "Desugar": {
+            "count": 0,
+            "duration_seconds": 0.0,
+            "local_count": 0,
+            "local_duration_seconds": 0.0,
+            "remote_count": 0,
+            "remote_duration_seconds": 0.0,
+            "unknown_location_count": 0,
+            "unknown_location_duration_seconds": 0.0
+          },
+          "DexBuilder": {
+            "count": 7,
+            "duration_seconds": 1.814,
+            "local_count": 0,
+            "local_duration_seconds": 0.0,
+            "remote_count": 0,
+            "remote_duration_seconds": 0.0,
+            "unknown_location_count": 7,
+            "unknown_location_duration_seconds": 1.814
+          },
+          "FlutterAssetBundle": {
+            "count": 0,
+            "duration_seconds": 0.0,
+            "local_count": 0,
+            "local_duration_seconds": 0.0,
+            "remote_count": 0,
+            "remote_duration_seconds": 0.0,
+            "unknown_location_count": 0,
+            "unknown_location_duration_seconds": 0.0
+          },
+          "FlutterAssetCopy": {
+            "count": 1,
+            "duration_seconds": 0.398,
+            "local_count": 0,
+            "local_duration_seconds": 0.0,
+            "remote_count": 0,
+            "remote_duration_seconds": 0.0,
+            "unknown_location_count": 1,
+            "unknown_location_duration_seconds": 0.398
+          },
+          "Javac": {
+            "count": 82,
+            "duration_seconds": 31.325,
+            "local_count": 0,
+            "local_duration_seconds": 0.0,
+            "remote_count": 0,
+            "remote_duration_seconds": 0.0,
+            "unknown_location_count": 82,
+            "unknown_location_duration_seconds": 31.325
+          },
+          "KotlinCompile": {
+            "count": 6,
+            "duration_seconds": 1.581,
+            "local_count": 0,
+            "local_duration_seconds": 0.0,
+            "remote_count": 0,
+            "remote_duration_seconds": 0.0,
+            "unknown_location_count": 6,
+            "unknown_location_duration_seconds": 1.581
+          },
+          "PackageAndroidResources": {
+            "count": 0,
+            "duration_seconds": 0.0,
+            "local_count": 0,
+            "local_duration_seconds": 0.0,
+            "remote_count": 0,
+            "remote_duration_seconds": 0.0,
+            "unknown_location_count": 0,
+            "unknown_location_duration_seconds": 0.0
+          }
+        },
+        "status": "available"
+      },
+      "cache": {
+        "operations": [
+          {
+            "ancestor_identity": "71827c6d7ad4acde92e0f2b80b6b5372179fa387:51001020337:1:smooth:0:b:bazel:cold",
+            "archive_bytes": 1924611935,
+            "cap_bytes": 3221225472,
+            "combined_bytes": 1924613781,
+            "command": "restore",
+            "components": [
+              {
+                "archive_bytes": 1924611935,
+                "archive_sha256": "6d996dc86f2ac0b3e375cb5c40e9ab5b8824bcfea5d32246e0ce9528814f4a41",
+                "entries": 65383,
+                "file": "bazel-cold.tar.zst",
+                "raw_bytes": 3202595249,
+                "roots": [
+                  {
+                    "base": "runner-temp",
+                    "entries": 22990,
+                    "name": "sdk",
+                    "path": "flutter",
+                    "present": true,
+                    "raw_bytes": 2621781938,
+                    "required": true,
+                    "top_level_directories": []
+                  },
+                  {
+                    "base": "runner-temp",
+                    "entries": 42381,
+                    "name": "pub",
+                    "path": "cache-state/pub",
+                    "present": true,
+                    "raw_bytes": 507956478,
+                    "required": true,
+                    "top_level_directories": []
+                  },
+                  {
+                    "base": "runner-temp",
+                    "entries": 11,
+                    "name": "bazelisk",
+                    "path": "cache-state/bazelisk",
+                    "present": true,
+                    "raw_bytes": 65942601,
+                    "required": true,
+                    "top_level_directories": []
+                  },
+                  {
+                    "base": "runner-temp",
+                    "entries": 1,
+                    "name": "bazel-binary",
+                    "path": "bazel",
+                    "present": true,
+                    "raw_bytes": 6914232,
+                    "required": true,
+                    "top_level_directories": []
+                  }
+                ]
+              }
+            ],
+            "duration_seconds": 33.72988,
+            "ended_epoch": 1797927607.4879725,
+            "ended_monotonic_ns": 2839813720996,
+            "engine": "bazel",
+            "error": null,
+            "head": "71827c6d7ad4acde92e0f2b80b6b5372179fa387",
+            "headroom_bytes": 67108864,
+            "key": "apk-pair-51001020337-1-71827c6d7ad4acde92e0f2b80b6b5372179fa387-smooth-0-b-bazel-cold",
+            "manifest_bytes": 1846,
+            "manifest_sha256": "e04422a8f36dc71ac873bafa6ed0e1dbd72faa661e6200da6d09b9840e486674",
+            "run_attempt": "1",
+            "run_id": "51001020337",
+            "scenario": "warm",
+            "started_epoch": 1797927573.7580929,
+            "started_monotonic_ns": 2806083840596,
+            "status": "ok"
+          },
+          {
+            "command": "pack",
+            "components": [],
+            "duration_seconds": 0.000145,
+            "ended_epoch": 1797927816.781391,
+            "ended_monotonic_ns": 3049107137823,
+            "engine": "bazel",
+            "error": null,
+            "head": "71827c6d7ad4acde92e0f2b80b6b5372179fa387",
+            "reason": "only the arm's cold row publishes its seed",
+            "run_attempt": "1",
+            "run_id": "51001020337",
+            "scenario": "warm",
+            "started_epoch": 1797927816.7812452,
+            "started_monotonic_ns": 3049106992933,
+            "status": "skipped"
+          }
+        ],
+        "schema": 1
+      },
+      "diagnostics": null,
+      "engine": "bazel",
+      "failure_class": null,
+      "lock_diff": {
+        "diff_stat": "no change",
+        "lock_sha256": "4526deb948b48f9f326b9a6d65f8d9ed1773a76c837ca770004c42b8ec3a6f23",
+        "regenerated": false
+      },
+      "name": "smooth / APK pair 0 / AB / b / warm",
+      "order": "AB",
+      "pair": 0,
+      "remote_cache": {
+        "accept_cached": true,
+        "disk_cache": false,
+        "download_outputs": "toplevel",
+        "rc_mode": "0o600",
+        "remote_execution": false,
+        "salt": "51001020337/1/smooth/0/b",
+        "scrubbing_sha256": "2704151681ba776fcb7986549bdf4214e8276257d90f23d62b1d71289bb2c931",
+        "upload_async": false,
+        "upload_local_results": false
+      },
+      "repository_cache_before": {
+        "content_addressable": {
+          "bytes": 0,
+          "files": 0
+        },
+        "contents": {
+          "bytes": 0,
+          "files": 0
+        }
+      },
+      "row_id": "0-b-warm",
+      "row_seconds": 304.768,
+      "row_start_epoch": 1797927511.9152884,
+      "rules_commit": "fb511dcc1f906394cbca006179f3363aaf97629a",
+      "runner": {
+        "cpu_count": 4,
+        "cpu_model": "INTEL(R) XEON(R) PLATINUM 8573C",
+        "disk_free_bytes_at_prepare": 92254199808,
+        "disk_total_bytes": 154894188544,
+        "machine": "x86_64",
+        "memory_bytes": 16759279616,
+        "os": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+        "run_image_os": "ubuntu24",
+        "run_image_version": "20261129.29.1",
+        "runner_name": "GitHub Actions 1000010941",
+        "system": "Linux"
+      },
+      "scenario": "warm",
+      "timed_build_argv": [
+        "/home/runner/work/_temp/bazel",
+        "--nosystem_rc",
+        "--nohome_rc",
+        "--noworkspace_rc",
+        "--output_base=/home/runner/work/_temp/apk-timing/bazel-output-base",
+        "--bazelrc=/home/runner/work/_temp/apk-timing/remote-cache.bazelrc",
+        "build",
+        "--disk_cache=",
+        "--downloader_config=/home/runner/work/rules-flutter-apk-benchmarks/rules-flutter-apk-benchmarks/app/.ci-rules/.bazelrc.android.downloader",
+        "--repository_cache=/home/runner/work/_temp/apk-timing/repository-cache",
+        "--repo_env=FLUTTER_ROOT=/home/runner/work/_temp/flutter",
+        "--repo_env=ANDROID_HOME=/usr/local/lib/android/sdk",
+        "--repo_env=ANDROID_NDK_HOME=/usr/local/lib/android/sdk/ndk/28.2.13676358",
+        "--android_platforms=@rules_android//:x86_64",
+        "--@androidsdk//:api_level=37.0",
+        "--@rules_flutter_core//flutter:mode=debug",
+        "-c",
+        "fastbuild",
+        "--merge_android_manifest_permissions",
+        "--tool_java_language_version=17",
+        "--tool_java_runtime_version=remotejdk_17",
+        "--java_language_version=17",
+        "--java_runtime_version=remotejdk_17",
+        "--desugar_java8_libs",
+        "--color=no",
+        "--curses=no",
+        "--jobs=128",
+        "--experimental_record_metrics_for_all_mnemonics",
+        "--@@protobuf+//bazel/toolchains:prefer_prebuilt_protoc",
+        "--profile=[temporary]",
+        "--worker_quit_after_build",
+        "--experimental_remote_scrubbing_config=/home/runner/work/_temp/apk-timing/remote-scrubbing.textproto",
+        "--remote_executor=",
+        "--remote_accept_cached=true",
+        "--remote_upload_local_results=false",
+        "--remote_cache_async=false",
+        "--remote_download_outputs=toplevel",
+        "--announce_rc=false",
+        "--nobuild_event_json_file_path_conversion",
+        "--build_event_json_file=/home/runner/work/_temp/apk-timing/logs/bep.json",
+        "--lockfile_mode=error",
+        "//packages/smooth_app/android/app:smooth_app"
+      ],
+      "validated_apk_seconds": 290.079297,
+      "workflow_clock": {
+        "cache_download_end_epoch": 1797927607.526029,
+        "cache_download_start_epoch": 1797927573.713785,
+        "cache_expected_key": "apk-pair-51001020337-1-71827c6d7ad4acde92e0f2b80b6b5372179fa387-smooth-0-b-bazel-cold",
+        "cache_hit": true,
+        "cache_matched_key": "apk-pair-51001020337-1-71827c6d7ad4acde92e0f2b80b6b5372179fa387-smooth-0-b-bazel-cold",
+        "job_start_epoch": 1797927511.9152884,
+        "row_end_epoch": 1797927816.6831522,
+        "row_start_epoch": 1797927511.9152884
+      }
+    },
+    {
+      "app_commit": "fe258359104b5b037863f7692ae2a5c5000c2d8d",
+      "arm": "b",
+      "artifact": {
+        "badging": {
+          "compileSdk": "37",
+          "debuggable": true,
+          "minSdk": "26",
+          "native_code": [
+            "x86_64"
+          ],
+          "package": "org.openfoodfacts.scanner",
+          "targetSdk": "36",
+          "version_name": "0.0.0"
+        },
+        "byte_identity_gate": false,
+        "bytes": 304435113,
+        "kernel_marker_present": true,
+        "kernel_sha256": "a6d8858d401efe1e1d11707c957b1e899ba8f569ae37ebec90c356508c411d5b",
+        "member_count": 866,
+        "native_inventory": [
+          {
+            "bytes": 49416,
+            "elf_class": 2,
+            "elf_machine": 62,
+            "name": "lib/x86_64/libimage_processing_util_jni.so",
+            "sha256": "112703727717651e69e91f3ea2c3c2311737ee5809a909c9d342a811b6c7c069"
+          },
+          {
+            "bytes": 4912,
+            "elf_class": 2,
+            "elf_machine": 62,
+            "name": "lib/x86_64/libsurface_util_jni.so",
+            "sha256": "e5311942b4fce0f7f2505d41150cf9921e558a6368929cb73127450f74dd4fe4"
+          },
+          {
+            "bytes": 5909280,
+            "elf_class": 2,
+            "elf_machine": 62,
+            "name": "lib/x86_64/libbarhopper_v3.so",
+            "sha256": "6c5deea87d962af008fd48c3229db13ab68eef2e9feeccb2df5b33a920c0579a"
+          },
+          {
+            "bytes": 19384,
+            "elf_class": 2,
+            "elf_machine": 62,
+            "name": "lib/x86_64/libsentry-android.so",
+            "sha256": "1efdccd5dd16eee072832548c27507724bfcd3cab65fd325c087a6e0de54aed1"
+          },
+          {
+            "bytes": 872184,
+            "elf_class": 2,
+            "elf_machine": 62,
+            "name": "lib/x86_64/libsentry.so",
+            "sha256": "771b36a2189b083eb34fb304f98e6681dc174b33ac7a1b5f09e961f64b959dd8"
+          },
+          {
+            "bytes": 9424,
+            "elf_class": 2,
+            "elf_machine": 62,
+            "name": "lib/x86_64/libdatastore_shared_counter.so",
+            "sha256": "c3973140a0e6144a83e7dd7ee3c4e161f42181591feda254e12c8395d3bbacd0"
+          },
+          {
+            "bytes": 38893888,
+            "elf_class": 2,
+            "elf_machine": 62,
+            "name": "lib/x86_64/libflutter.so",
+            "sha256": "b0093fd9d2e66c38ec018c502afe548a41372c631d2675523e99709d57002b74"
+          },
+          {
+            "bytes": 2738704,
+            "elf_class": 2,
+            "elf_machine": 62,
+            "name": "lib/x86_64/libflutter_zxing.so",
+            "sha256": "7714cbce4d6c33e87b83255c769862a9cc3c61ade8237cf1426c355dd023b624"
+          },
+          {
+            "bytes": 99784,
+            "elf_class": 2,
+            "elf_machine": 62,
+            "name": "lib/x86_64/libdartjni.so",
+            "sha256": "5c972450ab08aefbc83adf5874d06abf60a73e1c4ac863750fad1ec2113d914f"
+          },
+          {
+            "bytes": 9650024,
+            "elf_class": 2,
+            "elf_machine": 62,
+            "name": "lib/x86_64/librive_native.so",
+            "sha256": "08dda215bda37b7479d358b03e920cffa1de3ec9a1aefe7eae724b8a73a409d4"
+          },
+          {
+            "bytes": 1826592,
+            "elf_class": 2,
+            "elf_machine": 62,
+            "name": "lib/x86_64/libsqlite3.so",
+            "sha256": "ff28e78c5b790b3eafc15ceface32c3f5626ef80f622a726c60b0b802825699a"
+          }
+        ],
+        "path": "/home/runner/work/_temp/apk-timing/trees/bazel/bazel-out/k8-fastbuild/bin/packages/smooth_app/android/app/smooth_app.apk",
+        "sha256": "b09b605696844f8323d9aaf3a530fb1f71cf10ac7519117daca0756963029e5c",
+        "signing": {
+          "digests": [
+            "6379ddb41110a3f38dc9cd0855ffdb099184c749a6ddf64b7f67e4a3da5674d7"
+          ],
+          "dns": [
+            "CN=Android Debug, O=Android, C=US"
+          ],
+          "schemes": {
+            "v1": false,
+            "v2": true,
+            "v3": true,
+            "v4": false
+          },
+          "signers": 1,
+          "verifies": true
+        }
+      },
+      "bazel_critical_path": {
+        "components": [
+          {
+            "duration_seconds": 2.894,
+            "name": "Launch Blaze"
+          },
+          {
+            "duration_seconds": 5.326,
+            "name": "Initialize command"
+          },
+          {
+            "duration_seconds": 1.047,
+            "name": "Evaluate target patterns"
+          },
+          {
+            "duration_seconds": 155.213,
+            "name": "Load, analyze dependencies and build artifacts"
+          },
+          {
+            "duration_seconds": 0.016,
+            "name": "Complete build"
+          }
+        ],
+        "seconds": 52.86,
+        "source": "final Bazel INFO summary",
+        "status": "available"
+      },
+      "bazel_profile": {
+        "action_processing_semantics": "action-processing spans only; remote cache checks are excluded; cached-versus-executed status is not explicit",
+        "build_phase_components": [
+          {
+            "duration_seconds": 2.894,
+            "name": "Launch Blaze"
+          },
+          {
+            "duration_seconds": 5.326,
+            "name": "Initialize command"
+          },
+          {
+            "duration_seconds": 1.047,
+            "name": "Evaluate target patterns"
+          },
+          {
+            "duration_seconds": 155.213,
+            "name": "Load, analyze dependencies and build artifacts"
+          },
+          {
+            "duration_seconds": 0.016,
+            "name": "Complete build"
+          }
+        ],
+        "cache_hit_distinction": "unavailable",
+        "mnemonics": {
+          "AndroidZipAlign": {
+            "count": 1,
+            "duration_seconds": 0.69,
+            "local_count": 0,
+            "local_duration_seconds": 0.0,
+            "remote_count": 0,
+            "remote_duration_seconds": 0.0,
+            "unknown_location_count": 1,
+            "unknown_location_duration_seconds": 0.69
+          },
+          "ApkBuilder": {
+            "count": 0,
+            "duration_seconds": 0.0,
+            "local_count": 0,
+            "local_duration_seconds": 0.0,
+            "remote_count": 0,
+            "remote_duration_seconds": 0.0,
+            "unknown_location_count": 0,
+            "unknown_location_duration_seconds": 0.0
+          },
+          "ApkSignerTool": {
+            "count": 1,
+            "duration_seconds": 3.997,
+            "local_count": 0,
+            "local_duration_seconds": 0.0,
+            "remote_count": 0,
+            "remote_duration_seconds": 0.0,
+            "unknown_location_count": 1,
+            "unknown_location_duration_seconds": 3.997
+          },
+          "DartJitKernel": {
+            "count": 1,
+            "duration_seconds": 39.673,
+            "local_count": 0,
+            "local_duration_seconds": 0.0,
+            "remote_count": 0,
+            "remote_duration_seconds": 0.0,
+            "unknown_location_count": 1,
+            "unknown_location_duration_seconds": 39.673
+          },
+          "Desugar": {
+            "count": 0,
+            "duration_seconds": 0.0,
+            "local_count": 0,
+            "local_duration_seconds": 0.0,
+            "remote_count": 0,
+            "remote_duration_seconds": 0.0,
+            "unknown_location_count": 0,
+            "unknown_location_duration_seconds": 0.0
+          },
+          "DexBuilder": {
+            "count": 5,
+            "duration_seconds": 1.406,
+            "local_count": 0,
+            "local_duration_seconds": 0.0,
+            "remote_count": 0,
+            "remote_duration_seconds": 0.0,
+            "unknown_location_count": 5,
+            "unknown_location_duration_seconds": 1.406
+          },
+          "FlutterAssetBundle": {
+            "count": 0,
+            "duration_seconds": 0.0,
+            "local_count": 0,
+            "local_duration_seconds": 0.0,
+            "remote_count": 0,
+            "remote_duration_seconds": 0.0,
+            "unknown_location_count": 0,
+            "unknown_location_duration_seconds": 0.0
+          },
+          "FlutterAssetCopy": {
+            "count": 1,
+            "duration_seconds": 0.653,
+            "local_count": 0,
+            "local_duration_seconds": 0.0,
+            "remote_count": 0,
+            "remote_duration_seconds": 0.0,
+            "unknown_location_count": 1,
+            "unknown_location_duration_seconds": 0.653
+          },
+          "Javac": {
+            "count": 90,
+            "duration_seconds": 37.095,
+            "local_count": 0,
+            "local_duration_seconds": 0.0,
+            "remote_count": 0,
+            "remote_duration_seconds": 0.0,
+            "unknown_location_count": 90,
+            "unknown_location_duration_seconds": 37.095
+          },
+          "KotlinCompile": {
+            "count": 6,
+            "duration_seconds": 1.603,
+            "local_count": 0,
+            "local_duration_seconds": 0.0,
+            "remote_count": 0,
+            "remote_duration_seconds": 0.0,
+            "unknown_location_count": 6,
+            "unknown_location_duration_seconds": 1.603
+          },
+          "PackageAndroidResources": {
+            "count": 0,
+            "duration_seconds": 0.0,
+            "local_count": 0,
+            "local_duration_seconds": 0.0,
+            "remote_count": 0,
+            "remote_duration_seconds": 0.0,
+            "unknown_location_count": 0,
+            "unknown_location_duration_seconds": 0.0
+          }
+        },
+        "status": "available"
+      },
+      "cache": {
+        "operations": [
+          {
+            "ancestor_identity": "71827c6d7ad4acde92e0f2b80b6b5372179fa387:51001020337:1:smooth:0:b:bazel:cold",
+            "archive_bytes": 1924611935,
+            "cap_bytes": 3221225472,
+            "combined_bytes": 1924613781,
+            "command": "restore",
+            "components": [
+              {
+                "archive_bytes": 1924611935,
+                "archive_sha256": "6d996dc86f2ac0b3e375cb5c40e9ab5b8824bcfea5d32246e0ce9528814f4a41",
+                "entries": 65383,
+                "file": "bazel-cold.tar.zst",
+                "raw_bytes": 3202595249,
+                "roots": [
+                  {
+                    "base": "runner-temp",
+                    "entries": 22990,
+                    "name": "sdk",
+                    "path": "flutter",
+                    "present": true,
+                    "raw_bytes": 2621781938,
+                    "required": true,
+                    "top_level_directories": []
+                  },
+                  {
+                    "base": "runner-temp",
+                    "entries": 42381,
+                    "name": "pub",
+                    "path": "cache-state/pub",
+                    "present": true,
+                    "raw_bytes": 507956478,
+                    "required": true,
+                    "top_level_directories": []
+                  },
+                  {
+                    "base": "runner-temp",
+                    "entries": 11,
+                    "name": "bazelisk",
+                    "path": "cache-state/bazelisk",
+                    "present": true,
+                    "raw_bytes": 65942601,
+                    "required": true,
+                    "top_level_directories": []
+                  },
+                  {
+                    "base": "runner-temp",
+                    "entries": 1,
+                    "name": "bazel-binary",
+                    "path": "bazel",
+                    "present": true,
+                    "raw_bytes": 6914232,
+                    "required": true,
+                    "top_level_directories": []
+                  }
+                ]
+              }
+            ],
+            "duration_seconds": 39.824081,
+            "ended_epoch": 1797927901.6722825,
+            "ended_monotonic_ns": 3133998030849,
+            "engine": "bazel",
+            "error": null,
+            "head": "71827c6d7ad4acde92e0f2b80b6b5372179fa387",
+            "headroom_bytes": 67108864,
+            "key": "apk-pair-51001020337-1-71827c6d7ad4acde92e0f2b80b6b5372179fa387-smooth-0-b-bazel-cold",
+            "manifest_bytes": 1846,
+            "manifest_sha256": "e04422a8f36dc71ac873bafa6ed0e1dbd72faa661e6200da6d09b9840e486674",
+            "run_attempt": "1",
+            "run_id": "51001020337",
+            "scenario": "lib",
+            "started_epoch": 1797927861.8482025,
+            "started_monotonic_ns": 3094173950066,
+            "status": "ok"
+          },
+          {
+            "command": "pack",
+            "components": [],
+            "duration_seconds": 0.000131,
+            "ended_epoch": 1797928121.6253347,
+            "ended_monotonic_ns": 3353951081681,
+            "engine": "bazel",
+            "error": null,
+            "head": "71827c6d7ad4acde92e0f2b80b6b5372179fa387",
+            "reason": "only the arm's cold row publishes its seed",
+            "run_attempt": "1",
+            "run_id": "51001020337",
+            "scenario": "lib",
+            "started_epoch": 1797928121.625203,
+            "started_monotonic_ns": 3353950950424,
+            "status": "skipped"
+          }
+        ],
+        "schema": 1
+      },
+      "diagnostics": null,
+      "engine": "bazel",
+      "failure_class": null,
+      "lock_diff": {
+        "diff_stat": "no change",
+        "lock_sha256": "4526deb948b48f9f326b9a6d65f8d9ed1773a76c837ca770004c42b8ec3a6f23",
+        "regenerated": false
+      },
+      "name": "smooth / APK pair 0 / AB / b / lib",
+      "order": "AB",
+      "pair": 0,
+      "remote_cache": {
+        "accept_cached": true,
+        "disk_cache": false,
+        "download_outputs": "toplevel",
+        "rc_mode": "0o600",
+        "remote_execution": false,
+        "salt": "51001020337/1/smooth/0/b",
+        "scrubbing_sha256": "2704151681ba776fcb7986549bdf4214e8276257d90f23d62b1d71289bb2c931",
+        "upload_async": false,
+        "upload_local_results": false
+      },
+      "repository_cache_before": {
+        "content_addressable": {
+          "bytes": 0,
+          "files": 0
+        },
+        "contents": {
+          "bytes": 0,
+          "files": 0
+        }
+      },
+      "row_id": "0-b-lib",
+      "row_seconds": 300.864,
+      "row_start_epoch": 1797927820.6702816,
+      "rules_commit": "fb511dcc1f906394cbca006179f3363aaf97629a",
+      "runner": {
+        "cpu_count": 4,
+        "cpu_model": "INTEL(R) XEON(R) PLATINUM 8573C",
+        "disk_free_bytes_at_prepare": 92252332032,
+        "disk_total_bytes": 154894188544,
+        "machine": "x86_64",
+        "memory_bytes": 16759279616,
+        "os": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+        "run_image_os": "ubuntu24",
+        "run_image_version": "20261129.29.1",
+        "runner_name": "GitHub Actions 1000010941",
+        "system": "Linux"
+      },
+      "scenario": "lib",
+      "timed_build_argv": [
+        "/home/runner/work/_temp/bazel",
+        "--nosystem_rc",
+        "--nohome_rc",
+        "--noworkspace_rc",
+        "--output_base=/home/runner/work/_temp/apk-timing/bazel-output-base",
+        "--bazelrc=/home/runner/work/_temp/apk-timing/remote-cache.bazelrc",
+        "build",
+        "--disk_cache=",
+        "--downloader_config=/home/runner/work/rules-flutter-apk-benchmarks/rules-flutter-apk-benchmarks/app/.ci-rules/.bazelrc.android.downloader",
+        "--repository_cache=/home/runner/work/_temp/apk-timing/repository-cache",
+        "--repo_env=FLUTTER_ROOT=/home/runner/work/_temp/flutter",
+        "--repo_env=ANDROID_HOME=/usr/local/lib/android/sdk",
+        "--repo_env=ANDROID_NDK_HOME=/usr/local/lib/android/sdk/ndk/28.2.13676358",
+        "--android_platforms=@rules_android//:x86_64",
+        "--@androidsdk//:api_level=37.0",
+        "--@rules_flutter_core//flutter:mode=debug",
+        "-c",
+        "fastbuild",
+        "--merge_android_manifest_permissions",
+        "--tool_java_language_version=17",
+        "--tool_java_runtime_version=remotejdk_17",
+        "--java_language_version=17",
+        "--java_runtime_version=remotejdk_17",
+        "--desugar_java8_libs",
+        "--color=no",
+        "--curses=no",
+        "--jobs=128",
+        "--experimental_record_metrics_for_all_mnemonics",
+        "--@@protobuf+//bazel/toolchains:prefer_prebuilt_protoc",
+        "--profile=[temporary]",
+        "--worker_quit_after_build",
+        "--experimental_remote_scrubbing_config=/home/runner/work/_temp/apk-timing/remote-scrubbing.textproto",
+        "--remote_executor=",
+        "--remote_accept_cached=true",
+        "--remote_upload_local_results=false",
+        "--remote_cache_async=false",
+        "--remote_download_outputs=toplevel",
+        "--announce_rc=false",
+        "--nobuild_event_json_file_path_conversion",
+        "--build_event_json_file=/home/runner/work/_temp/apk-timing/logs/bep.json",
+        "--lockfile_mode=error",
+        "//packages/smooth_app/android/app:smooth_app"
+      ],
+      "validated_apk_seconds": 287.586354,
+      "workflow_clock": {
+        "cache_download_end_epoch": 1797927901.7095919,
+        "cache_download_start_epoch": 1797927861.803114,
+        "cache_expected_key": "apk-pair-51001020337-1-71827c6d7ad4acde92e0f2b80b6b5372179fa387-smooth-0-b-bazel-cold",
+        "cache_hit": true,
+        "cache_matched_key": "apk-pair-51001020337-1-71827c6d7ad4acde92e0f2b80b6b5372179fa387-smooth-0-b-bazel-cold",
+        "job_start_epoch": 1797927820.6702816,
+        "row_end_epoch": 1797928121.5339246,
+        "row_start_epoch": 1797927820.6702816
+      }
+    }
+  ],
+  "run_attempt": 1,
+  "run_id": "51001020337",
+  "runner_class": "ubuntu-24.04 standard public runner",
+  "runners": [
+    {
+      "cpu_model": "INTEL(R) XEON(R) PLATINUM 8573C",
+      "image_version": "20261129.29.1",
+      "memory_bytes": 16759279616,
+      "row": "0-a-cold",
+      "runner_name": "GitHub Actions 1000010941",
+      "vcpus": 4
+    },
+    {
+      "cpu_model": "INTEL(R) XEON(R) PLATINUM 8573C",
+      "image_version": "20261129.29.1",
+      "memory_bytes": 16759279616,
+      "row": "0-a-warm",
+      "runner_name": "GitHub Actions 1000010941",
+      "vcpus": 4
+    },
+    {
+      "cpu_model": "INTEL(R) XEON(R) PLATINUM 8573C",
+      "image_version": "20261129.29.1",
+      "memory_bytes": 16759279616,
+      "row": "0-b-cold",
+      "runner_name": "GitHub Actions 1000010941",
+      "vcpus": 4
+    },
+    {
+      "cpu_model": "INTEL(R) XEON(R) PLATINUM 8573C",
+      "image_version": "20261129.29.1",
+      "memory_bytes": 16759279616,
+      "row": "0-b-warm",
+      "runner_name": "GitHub Actions 1000010941",
+      "vcpus": 4
+    },
+    {
+      "cpu_model": "INTEL(R) XEON(R) PLATINUM 8573C",
+      "image_version": "20261129.29.1",
+      "memory_bytes": 16759279616,
+      "row": "0-b-lib",
+      "runner_name": "GitHub Actions 1000010941",
+      "vcpus": 4
+    }
+  ],
+  "schema_version": 3,
+  "seed_cache_proofs": [
+    {
+      "arm": "a",
+      "combined_bytes": 4916545711,
+      "engine": "stock",
+      "pair": 0
+    },
+    {
+      "arm": "b",
+      "combined_bytes": 1924613781,
+      "engine": "bazel",
+      "pair": 0
+    }
+  ],
+  "smoke": true,
+  "valid": false,
+  "verdict_rule": {
+    "interval": "paired 90% t interval: mean +/- 2.353*sample_sd/2",
+    "order_effect": "(mean_BA_delta-mean_AB_delta)/2",
+    "pairs": 4,
+    "threshold_seconds": 10
+  },
+  "workflow_commit": "71827c6d7ad4acde92e0f2b80b6b5372179fa387"
+}

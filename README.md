@@ -92,10 +92,10 @@ Four-pair runs, `valid: true`, A stock and B Bazel at the same app commit. Each 
 | App | Run | App commit | Rules commit | Cold | Warm | Edit |
 |---|---|---|---|---|---|---|
 | `smooth` | [51011176085](https://github.com/Sameri11/rules-flutter-apk-benchmarks/actions/runs/51011176085) | `fe258359104b5b037863f7692ae2a5c5000c2d8d` | `fb511dcc1f906394cbca006179f3363aaf97629a` | B slower +387.3 [+355.4, +419.2] | B faster −25.6 [−30.6, −20.5] | B faster −32.6 [−39.5, −25.8] |
-| `buzz` | [51055718003](https://github.com/Sameri11/rules-flutter-apk-benchmarks/actions/runs/51055718003) | `68ac1138af58a18e398ebd6e8b3a10f5fd54e8a1` | `fb511dcc1f906394cbca006179f3363aaf97629a` | B slower +461.8 [+328.4, +595.1] | B faster −58.0 [−94.1, −21.9] | no clear difference −44.7 [−111.8, +22.5] |
+| `buzz` | [51276471164](https://github.com/Sameri11/rules-flutter-apk-benchmarks/actions/runs/51276471164) | `ed6633b4f6beeede7ac89f2f91648dd8f507d7d0` | `fb511dcc1f906394cbca006179f3363aaf97629a` | B slower +575.0 [+431.8, +718.3] | B faster −73.9 [−106.4, −41.3] | B faster −79.3 [−109.2, −49.4] |
 | `daily-you` | [51130636522](https://github.com/Sameri11/rules-flutter-apk-benchmarks/actions/runs/51130636522) | `4020895d2bb489a445a183c9d4179d8c18280b58` | `8d97029b4d7e01bfff3e89ac12668efe1c0a5467` | B slower +403.9 [+301.4, +506.4] | B faster −56.3 [−76.6, −36.1] | B faster −56.9 [−68.6, −45.2] |
 
-The `buzz` and `daily-you` manifests' `default_ref` is a child of the baseline commit that changes only a comment.
+The `daily-you` manifest's `default_ref` is a child of the baseline commit that changes only a comment.
 
 ## Adding an app
 

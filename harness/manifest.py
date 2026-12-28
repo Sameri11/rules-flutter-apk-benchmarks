@@ -159,10 +159,8 @@ def validate(app, data):
         _keys(app, "tests", tests,
               ("targets", "packages", "case_count", "inventory_sha256", "edited_inventory_sha256",
                "edits", "controls"))
-        _strings(app, "tests.targets", tests["targets"])
-        for index, target in enumerate(tests["targets"]):
-            _string(app, f"tests.targets[{index}]", target, LABEL)
-        _strings(app, "tests.packages", tests["packages"])
+        _strings(app, "tests.targets", tests["targets"], lambda app, path, value: _string(app, path, value, LABEL))
+        _strings(app, "tests.packages", tests["packages"], _relative)
         if not isinstance(tests["case_count"], int) or isinstance(tests["case_count"], bool) or tests["case_count"] <= 0:
             _fail(app, "tests.case_count", "must be a positive integer")
         for key in ("inventory_sha256", "edited_inventory_sha256"):

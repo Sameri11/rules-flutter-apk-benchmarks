@@ -654,11 +654,7 @@ def main():
         summary += summary_lines(result) + [""]
     with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as stream:
         stream.write("\n".join(summary) + "\n")
-    # Only dispatched runs are benchmark records; a push run checks the harness itself.
-    if os.environ.get("GITHUB_EVENT_NAME") == "workflow_dispatch":
-        persist_results(outputs, SPEC["subject"])
-    else:
-        print(f"not published: {os.environ.get('GITHUB_EVENT_NAME')} run")
+    persist_results(outputs, SPEC["subject"])
     return 0 if all(r["valid"] or (r["smoke"] and r["failure_class"] is None) for r in results.values()) else 1
 
 

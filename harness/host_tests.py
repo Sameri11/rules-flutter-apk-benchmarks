@@ -223,7 +223,6 @@ def _worker(spawn):
 
 
 def bazel_gates(scenario, declared, results, summaries, junit_labels, kernels, edit=None):
-    """Checks one Bazel row's results and cache behaviour; returns its facts."""
     if not declared:
         raise HostTestError("no declared test targets")
     if set(results) != declared or set(summaries) != declared:

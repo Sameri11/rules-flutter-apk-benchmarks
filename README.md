@@ -1,4 +1,4 @@
-# rules_flutter APK benchmarks
+# rules_flutter APK and host-test benchmarks
 
 Compares stock Flutter/Gradle with [rules_flutter](https://github.com/Sameri11/rules_flutter) Bazel builds of the same Android app's debug APK, and stock `flutter test` with `bazel test` on the same app's host tests. One harness serves every app: an app is a manifest under `apps/<app>/app.json`, and the harness logic never branches per app. Both benchmarks run the same jobs from one reusable workflow; the [host-test benchmark](#host-test-benchmark) section lists where tests differ.
 
@@ -91,17 +91,17 @@ Use **Actions → Stock vs Bazel host-test benchmark → Run workflow**. It take
 A row is valid only when:
 
 - the cases it ran (package, suite, name, all passing) equal the manifest's pinned inventory: `tests.case_count` cases with SHA-256 `tests.inventory_sha256`, or `tests.edited_inventory_sha256` for the test edit row; stock suites equal the package's `test/**/*_test.dart` files;
-- Bazel's declared test targets, its event-stream results and its JUnit files name the same labels, each with one passing, uncached-locally result, and every executed test kernel compile ran in a persistent worker;
+- the expected Bazel labels (one target per `test/**/*_test.dart` file), Bazel's event-stream results and its JUnit files name the same labels, each with one passing, uncached-locally result, and every executed test kernel compile ran in a persistent worker;
 - cold: no result came from the remote cache and every test's kernel was compiled; warm: every result came from the remote cache and no kernel was compiled; each edit row: the edited target re-ran and its kernel was recompiled;
 - on cold rows, after the clock stops, each of `tests.controls` (a broken assertion and a broken library input) is applied in turn and the named test target must fail with the named case; the source is restored and its hash checked. Bazel controls only read the remote cache.
 
 Records go to `results/<app>/host-tests/<run-id>-<attempt>.json` (`"kind": "tests"`, schema 1).
 
-With `diagnostics`, every row also uploads the files its cases were read from (stock `--machine` output, Bazel JUnit files). `python3 harness/host_tests.py inventory <app> <row dir> [--edited]` re-checks one downloaded row against the manifest's inventory.
+With `diagnostics`, every row that passes validation also uploads the files its cases were read from (stock `--machine` output, Bazel JUnit files). `python3 harness/host_tests.py inventory <app> <row dir> [--edited]` re-checks one downloaded row against the manifest's inventory.
 
 ## Results
 
-The report job writes one APK record per app to `results/<app>/<run-id>-<attempt>.json` on this repository's `benchmark-results` branch (schema 3); host-test records live under `results/<app>/host-tests/`. Only dispatched runs publish records. The run summary shows each app's verdict table, every row, seeds, cost and classified issues. `python3 harness/report.py show <record.json>` renders a stored record. A partial or failed attempt is invalid; redispatch rather than mixing attempts.
+The report job writes one APK record per app to `results/<app>/<run-id>-<attempt>.json` on this repository's `benchmark-results` branch (schema 3); host-test records live under `results/<app>/host-tests/`. The run summary shows each app's verdict table, every row, seeds, cost and classified issues. `python3 harness/report.py show <record.json>` renders a stored record. A partial or failed attempt is invalid; redispatch rather than mixing attempts.
 
 Earlier Smooth records (schemas 1 and 2, from the harness that lived in the Smooth repository) remain on [`Sameri11/smooth-app` `benchmark-results`](https://github.com/Sameri11/smooth-app/tree/benchmark-results/results). They are historical; this harness does not render them.
 

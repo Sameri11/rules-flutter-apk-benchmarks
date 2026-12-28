@@ -688,7 +688,7 @@ def apply_edit(tree, edit):
     return old, {"path": rel, "old_sha256": oldsha, "new_sha256": digest(updated), "marker": edit["marker"]}
 
 
-def validate_host_tests(engine, scenario, tree, state, references, stock_outputs, bep, exec_log):
+def validate_host_tests(engine, scenario, tree, state, stock_outputs, bep, exec_log):
     """Checks the row's cases against the manifest inventory and, for Bazel, its cache gates."""
     packages = TESTS["packages"]
     facts = None
@@ -703,11 +703,6 @@ def validate_host_tests(engine, scenario, tree, state, references, stock_outputs
                                        scenario_edit(scenario))
     expected = TESTS["edited_inventory_sha256"] if scenario == "test" else TESTS["inventory_sha256"]
     inventory = host_tests.check_inventory(records, TESTS["case_count"], expected)
-    if references:
-        # Only the test edit changes the cases a reader observes.
-        if (inventory == references["seed_sha256"]) == (scenario == "test"):
-            raise RuntimeError(f"{scenario} case inventory does not match its relation to the cold seed")
-        state["output_policy"]["passed"] = True
     timed = [row for row in state["commands"] if row["name"] == TIMED_COMMANDS["tests"][engine]]
     state["tests"] = {"cases": {"count": len(records), "inventory_sha256": inventory},
                       "bazel": facts, "controls": None,
@@ -727,15 +722,17 @@ def run_controls(engine, tree, state, env):
                                tree / package, env, timeout=900, check=False)
                 failures = host_tests.failed_cases(host_tests.parse_machine(text, package)[1])
             else:
+                xml = host_tests.junit_xml(tree, control["target"])
+                # A control that fails before its test runs must not read an earlier control's results.
+                xml.unlink(missing_ok=True)
                 command(state, "bazel-control-" + name,
                         bazel_argv(tree, "test", env, extra=("--test_output=errors",),
                                    targets=[control["target"]], read_only=True),
                         tree, env, timeout=1800, check=False)
-                xml = host_tests.junit_xml(tree, control["target"])
                 failures = ([case for _, case, outcome in host_tests.junit_cases(xml)
                              if outcome in ("fail", "error")] if xml.is_file() else [])
             exit_code = state["commands"][-1]["exit_code"]
-            rejected = exit_code != 0 and any(control["failing_case"] in case for case in failures)
+            rejected = exit_code != 0 and control["failing_case"] in failures
             results.append({"name": name, "target": control["target"], "exit_code": exit_code,
                             "rejected": rejected, "failing_case": control["failing_case"]})
             if not rejected:
@@ -1114,8 +1111,8 @@ def cmd_run(args):
                     state["output_policy"]["passed"] = True
         else:
             with phase(state, "result-validation"):
-                validate_host_tests(args.engine, args.scenario, tree, state, references,
-                                    stock_outputs, bep if args.engine == "bazel" else None, exec_log)
+                validate_host_tests(args.engine, args.scenario, tree, state, stock_outputs,
+                                    bep if args.engine == "bazel" else None, exec_log)
         state["required_result_epoch"] = time.time()
         state["required_result_duration_seconds"] = round(
             state["required_result_epoch"] - required_start, 6)

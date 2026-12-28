@@ -58,9 +58,14 @@ def main():
               "first": "a" if i % 2 == 0 else "b", "second": "b" if i % 2 == 0 else "a"}
              for i in ([0] if os.environ["PAIRS"] == "1" else [0, 1, 2, 3])]
 
+    kind = os.environ.get("BENCHMARK_KIND")
+    if kind not in ("apk", "tests"):
+        raise SystemExit("BENCHMARK_KIND must be apk or tests")
     apps, lock_matrix, pair_matrix = [], [], []
     for app_id in app_ids:
         app = manifest.load(app_id, abis)
+        if kind == "tests" and "tests" not in app:
+            raise SystemExit(f"app {app_id!r} has no tests section in apps/{app_id}/app.json")
         entry = {"app": app_id, "repository": app["repository"], "abis": app["abis"], "jdk": app["jdk"]}
         for arm in ("a", "b"):
             entry[f"{arm}_app_sha"] = resolve(app["repository"], overrides[arm] or app["default_ref"])

@@ -26,10 +26,27 @@ WORKFLOW_SHA = os.environ.get("GITHUB_SHA", "")
 TOKEN = os.environ.get("GH_TOKEN", "")
 INFRASTRUCTURE = "infrastructure"
 FINDING = "finding"
-ROW_SCENARIOS = {"stock": ("cold", "warm"), "bazel": ("cold", "warm", "lib")}
-# Stock CI has no incremental edit build, so its clean warm row stands in for the edit scenario.
-COMPARED_ROW = {"stock": {"cold": "cold", "warm": "warm", "edit": "warm"},
-                "bazel": {"cold": "cold", "warm": "warm", "edit": "lib"}}
+# Stock CI has no incremental edit build or test run, so its clean warm row stands in for edits.
+KINDS = {
+    "apk": {"rows": {"stock": ("cold", "warm"), "bazel": ("cold", "warm", "lib")},
+            "compared": {"stock": {"cold": "cold", "warm": "warm", "edit": "warm"},
+                         "bazel": {"cold": "cold", "warm": "warm", "edit": "lib"}},
+            "timed": {"stock": "stock-flutter-build-apk", "bazel": "bazel-build-apk"},
+            "measure": "validated_apk", "schema": 3, "directory": "", "pair_job": "APK pair",
+            "proof_kind": "current-debug-apk-timing", "title": "paired debug APK benchmark",
+            "subject": "Record APK benchmark"},
+    "tests": {"rows": {"stock": ("cold", "warm"), "bazel": ("cold", "warm", "test", "lib")},
+              "compared": {"stock": {"cold": "cold", "warm": "warm", "test_edit": "warm", "library_edit": "warm"},
+                           "bazel": {"cold": "cold", "warm": "warm", "test_edit": "test", "library_edit": "lib"}},
+              "timed": {"stock": "stock-flutter-test", "bazel": "bazel-test"},
+              "measure": "validated_result", "schema": 1, "directory": "host-tests/",
+              "pair_job": "Host test pair", "proof_kind": "current-host-test-timing",
+              "title": "paired host-test benchmark", "subject": "Record host-test benchmark"},
+}
+KIND = os.environ.get("BENCHMARK_KIND")
+SPEC = KINDS.get(KIND)
+# The caller workflow's job; GitHub prefixes every called-workflow job name with it.
+CALLER_JOB = "benchmark"
 SEED_CAPS = {"stock": 8 * 1024**3, "bazel": 3 * 1024**3}
 VERDICT_PAIRS = 4
 THRESHOLD_SECONDS = 10
@@ -79,7 +96,7 @@ def finite(value):
 
 
 def persist_results(outputs, subject):
-    """Write each app's record to results/<app>/<run>-<attempt>.json on the results branch."""
+    """Write each app's record to results/<app>/[<kind dir>/]<run>-<attempt>.json on the results branch."""
     branch = "benchmark-results"
     with tempfile.TemporaryDirectory(prefix="benchmark-results-") as directory:
         path = Path(directory)
@@ -92,7 +109,7 @@ def persist_results(outputs, subject):
             subprocess.run(["git", "fetch", "--depth=1", "origin", branch], cwd=path, check=True)
             subprocess.run(["git", "checkout", "-B", branch, "FETCH_HEAD"], cwd=path, check=True)
         for app, output in outputs.items():
-            target = path / "results" / app / f"{RUN}-{ATTEMPT}.json"
+            target = path / "results" / app / f"{SPEC['directory']}{RUN}-{ATTEMPT}.json"
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_text(output)
             subprocess.run(["git", "add", str(target.relative_to(path))], cwd=path, check=True)
@@ -103,7 +120,7 @@ def persist_results(outputs, subject):
 
 
 def pair_job_name(app, pair):
-    return f"{app['id']} / APK pair {pair['pair']} / {pair['order']}"
+    return f"{app['id']} / {SPEC['pair_job']} {pair['pair']} / {pair['order']}"
 
 
 def lock_job_name(app, arm):
@@ -116,6 +133,38 @@ def seed_key(app, pair, arm, engine):
 
 def epoch_seconds(text):
     return datetime.fromisoformat(text.replace("Z", "+00:00")).timestamp()
+
+
+def check_test_argv(app, engine, argv):
+    if engine == "stock":
+        if not argv or not argv[0].endswith("/flutter") or argv[1:] != ["test", "--no-pub", "--machine"]:
+            raise ValueError("stock timed test argv differs from the benchmark command")
+        return
+    required = ("test", "--disk_cache=", "--lockfile_mode=error", "--jobs=128",
+                "--remote_download_outputs=toplevel", "--keep_going", "--test_output=errors",
+                "--noexecution_log_sort", *app["tests"]["targets"])
+    path_flags = ("--output_base=", "--repository_cache=", "--bazelrc=", "--build_event_json_file=",
+                  "--execution_log_json_file=")
+    if (not argv or not argv[0].endswith("/bazel")
+            or any(value not in argv for value in required)
+            or not all(any(arg.startswith(prefix) for arg in argv) for prefix in path_flags)):
+        raise ValueError("Bazel timed test argv is missing required benchmark flags")
+
+
+def check_tests(app, scenario, engine, tests):
+    spec = app["tests"]
+    cases = tests.get("cases") or {}
+    expected = spec["edited_inventory_sha256"] if scenario == "test" else spec["inventory_sha256"]
+    if cases.get("count") != spec["case_count"] or cases.get("inventory_sha256") != expected:
+        raise ValueError("case inventory differs from the manifest")
+    facts = tests.get("bazel") or {}
+    if engine == "bazel" and not (facts.get("declared", 0) > 0 and
+                                  facts.get("declared") == facts.get("bep_results") == facts.get("junit_labels")):
+        raise ValueError("Bazel test gate facts missing or inconsistent")
+    controls = tests.get("controls") or []
+    if scenario == "cold" and (len(controls) != len(spec["controls"])
+                               or not all(c.get("rejected") for c in controls)):
+        raise ValueError("broken-input controls were not all rejected")
 
 
 def check_argv(app, engine, argv):
@@ -162,27 +211,38 @@ def check_row(app, row, proof, spec):
     if body.get("workflow_job_status") != "success":
         failure = (body.get("failure") or {}).get("message", "")
         raise ValueError("row steps did not attest success" + (f": {failure[:300]}" if failure else ""))
-    timed_name = "stock-flutter-build-apk" if engine == "stock" else "bazel-build-apk"
-    timed = [command for command in body.get("commands", []) if command.get("name") == timed_name]
-    if len(timed) != 1 or not isinstance(timed[0].get("argv"), list):
+    if proof.get("kind") != SPEC["proof_kind"]:
+        raise ValueError("proof kind differs from the workflow's kind")
+    measure = SPEC["measure"] + "_seconds"
+    timed = [command for command in body.get("commands", []) if command.get("name") == SPEC["timed"][engine]]
+    count = len(app["tests"]["packages"]) if KIND == "tests" and engine == "stock" else 1
+    if len(timed) != count or not all(isinstance(command.get("argv"), list) for command in timed):
         raise ValueError("timed build command and argv missing from proof")
+    for command in timed:
+        (check_argv if KIND == "apk" else check_test_argv)(app, engine, command["argv"])
     argv = timed[0]["argv"]
-    check_argv(app, engine, argv)
     clock = body.get("workflow_clock") or {}
     start, end = clock.get("job_start_epoch"), clock.get("row_end_epoch")
-    row.update(engine=engine, validated_apk_seconds=body.get("required_result_duration_seconds"),
+    row.update(engine=engine, **{measure: body.get("required_result_duration_seconds")},
                row_seconds=round(end - start, 3) if finite(start) and finite(end) else None,
                row_start_epoch=start,
                repository_cache_before=body.get("repository_cache_before"),
                remote_cache=body.get("remote_cache"), workflow_clock=clock,
-               cache=body.get("cache_metrics"), artifact=body.get("artifact"),
+               cache=body.get("cache_metrics"),
                timed_build_argv=argv, lock_diff=body.get("lock_diff"),
                rules_commit=ident.get("rules_revision") or None, app_commit=ident.get("app_commit"),
                runner=body.get("runner"), bazel_profile=body.get("bazel_profile"),
                bazel_critical_path=body.get("bazel_critical_path"),
                diagnostics=body.get("diagnostics"))
-    if not finite(row["validated_apk_seconds"]) or not finite(row["row_seconds"]):
-        raise ValueError("missing timed APK/row duration")
+    if KIND == "apk":
+        row["artifact"] = body.get("artifact")
+    else:
+        tests = body.get("tests") or {}
+        row.update(tests=tests, command_seconds=tests.get("command_seconds"))
+    if not finite(row[measure]) or not finite(row["row_seconds"]):
+        raise ValueError("missing timed result/row duration")
+    if KIND == "tests":
+        check_tests(app, scenario, engine, row["tests"])
     key = seed_key(app, pair, arm, engine)
     if engine == "bazel":
         lock = row["lock_diff"] or {}
@@ -283,11 +343,12 @@ def arm_stats(values):
 
 def comparisons_for(arms, pairs, table, valid):
     comparisons = []
-    for scenario in ("cold", "warm", "edit"):
-        rows_from = {arm: COMPARED_ROW[spec["engine"]][scenario] for arm, spec in arms.items()}
+    measure = SPEC["measure"]
+    for scenario in SPEC["compared"]["stock"]:
+        rows_from = {arm: SPEC["compared"][spec["engine"]][scenario] for arm, spec in arms.items()}
         group = {arm: [table.get((p["pair"], arm, rows_from[arm]), {}) for p in pairs] for arm in arms}
-        complete = all(finite(row.get("validated_apk_seconds")) for rows in group.values() for row in rows)
-        seconds = {arm: [row.get("validated_apk_seconds") for row in rows] for arm, rows in group.items()}
+        complete = all(finite(row.get(measure + "_seconds")) for rows in group.values() for row in rows)
+        seconds = {arm: [row.get(measure + "_seconds") for row in rows] for arm, rows in group.items()}
         differences = ([round(b - a, 3) for a, b in zip(seconds["a"], seconds["b"])]
                        if complete else [])
         critical = {}
@@ -300,9 +361,9 @@ def comparisons_for(arms, pairs, table, valid):
         comparisons.append({
             "scenario": scenario, "rows_from": rows_from, "n_pairs": len(pairs) if complete else 0,
             "orders": [p["order"] for p in pairs],
-            "validated_apk_seconds": seconds,
-            "validated_apk_stats": {arm: arm_stats(values) if complete else None
-                                    for arm, values in seconds.items()},
+            measure + "_seconds": seconds,
+            measure + "_stats": {arm: arm_stats(values) if complete else None
+                                 for arm, values in seconds.items()},
             "row_seconds_stats": row_wall,
             "b_minus_a_seconds": differences,
             "median_b_minus_a_seconds": median(differences) if differences else None,
@@ -320,7 +381,7 @@ def list_jobs():
     for line in lines.splitlines():
         if line.strip():
             job = json.loads(line)
-            by_name.setdefault(job["name"], []).append(job)
+            by_name.setdefault(job["name"].removeprefix(CALLER_JOB + " / "), []).append(job)
     return by_name
 
 
@@ -375,7 +436,7 @@ def collect_apk(app, arms, pairs, by_name, issues, lock_infrastructure):
     for pair in pairs:
         name = pair_job_name(app, pair)
         order = (pair["first"], pair["second"])
-        expected = [(arm, scenario) for arm in order for scenario in ROW_SCENARIOS[arms[arm]["engine"]]]
+        expected = [(arm, scenario) for arm in order for scenario in SPEC["rows"][arms[arm]["engine"]]]
         matches = by_name.get(name, [])
         record = {"name": name, "pair": pair["pair"], "order": pair["order"],
                   "job_ids": [j["id"] for j in matches]}
@@ -450,7 +511,7 @@ def app_result(entry, arm_specs, pairs, by_name, listing_error):
     lock_jobs, lock_infrastructure = collect_locks(app, arms, by_name, issues)
     rows, pair_jobs = collect_apk(app, arms, pairs, by_name, issues, lock_infrastructure)
     table = {(r["pair"], r["arm"], r["scenario"]): r for r in rows}
-    for error in digest_gates(app, arms, pairs, table):
+    for error in digest_gates(app, arms, pairs, table) if KIND == "apk" else []:
         issues.add(error)
     for arm, spec in arms.items():
         locks = {(r["lock_diff"] or {}).get("lock_sha256") for r in rows
@@ -479,7 +540,8 @@ def app_result(entry, arm_specs, pairs, by_name, listing_error):
                 "memory_bytes": (r.get("runner") or {}).get("memory_bytes"),
                 "image_version": (r.get("runner") or {}).get("run_image_version"),
                 "runner_name": (r.get("runner") or {}).get("runner_name")} for r in rows]
-    return {"schema_version": 3, "mode": "paired", "app": app["id"], "repository": app["repository"],
+    kind = {} if KIND == "apk" else {"kind": KIND}
+    return {**kind, "schema_version": SPEC["schema"], "mode": "paired", "app": app["id"], "repository": app["repository"],
             "abis": app["abis"], "run_id": RUN, "run_attempt": ATTEMPT,
             "workflow_commit": WORKFLOW_SHA, "arms": arms, "pairs": pairs, "n_pairs": len(pairs),
             "smoke": smoke, "valid": not errors, "issues": errors,
@@ -505,9 +567,11 @@ def stats_text(stats):
 
 
 def summary_lines(result):
-    if result.get("schema_version") != 3:
-        raise ValueError("this harness renders schema 3 records only")
-    lines = [f"# {result['app']}: paired debug APK benchmark", "",
+    spec = KINDS[result.get("kind", "apk")]
+    if result.get("schema_version") != spec["schema"]:
+        raise ValueError(f"this harness renders schema {spec['schema']} records of this kind only")
+    measure = spec["measure"]
+    lines = [f"# {result['app']}: {spec['title']}", "",
              f"Valid: **{str(result['valid']).lower()}**" + (" (smoke run)" if result.get("smoke") else ""),
              f"App repository: `{result['repository']}`  ",
              f"ABIs: {', '.join(result['abis'])}  ",
@@ -520,7 +584,7 @@ def summary_lines(result):
     lines += ["", "| Scenario | A median [range] | B median [range] | B−A per pair (s) | e1 (s) | e2 (s) | d̂ ± half-width (s) | 90% interval (s) | ô (s) | Verdict |",
               "|---|---:|---:|---|---:|---:|---:|---:|---:|---|"]
     for c in result["comparisons"]:
-        stats = c["validated_apk_stats"]
+        stats = c[measure + "_stats"]
         rows_from = c["rows_from"]
         label = c["scenario"] + ("" if rows_from["a"] == rows_from["b"] else
                                  f" (A rows: {rows_from['a']}, B rows: {rows_from['b']})")
@@ -537,17 +601,22 @@ def summary_lines(result):
     lines += ["", "Bazel critical-path medians (s): " + "; ".join(
         f"{c['scenario']} A {c['bazel_critical_path_median_seconds'].get('a') or '—'} / "
         f"B {c['bazel_critical_path_median_seconds'].get('b') or '—'}" for c in result["comparisons"])]
+    apk = measure == "validated_apk"
     lines += ["", "## Every row", "",
-              "| Pair | Arm | Row | APK (s) | Row (s) | CPU | vCPU | RAM (GiB) | Image | Runner | APK SHA-256 |",
-              "|---|---|---|---:|---:|---|---:|---:|---|---|---|"]
+              "| Pair | Arm | Row | " + ("APK (s)" if apk else "Result (s)") + " | Row (s) | CPU | vCPU | RAM (GiB) | Image | Runner | "
+              + ("APK SHA-256" if apk else "Cases | Inventory SHA-256") + " |",
+              "|---|---|---|---:|---:|---|---:|---:|---|---|---|" + ("" if apk else "---:|")]
     for row in result["rows"]:
         runner = row.get("runner") or {}
         ram = runner.get("memory_bytes")
+        cases = ((row.get("tests") or {}).get("cases") or {})
+        result_text = (f"`{(row.get('artifact') or {}).get('sha256', '—')}`" if apk else
+                       f"{cases.get('count', '—')} | `{cases.get('inventory_sha256', '—')}`")
         lines.append(f"| {row['pair']} ({row['order']}) | {row['arm'].upper()} | {row['scenario']} | "
-                     f"{row.get('validated_apk_seconds', '—')} | {row.get('row_seconds', '—')} | "
+                     f"{row.get(measure + '_seconds', '—')} | {row.get('row_seconds', '—')} | "
                      f"{runner.get('cpu_model', '—')} | {runner.get('cpu_count', '—')} | "
                      f"{round(ram / 2**30, 1) if finite(ram) else '—'} | {runner.get('run_image_version', '—')} | "
-                     f"{runner.get('runner_name', '—')} | `{(row.get('artifact') or {}).get('sha256', '—')}` |")
+                     f"{runner.get('runner_name', '—')} | {result_text} |")
     lines += ["", "## Seeds", ""] + [
         f"- pair {s['pair']} arm {s['arm'].upper()} ({s['engine']}): {s['combined_bytes'] or 'missing'} bytes"
         for s in result["seed_cache_proofs"]]
@@ -566,6 +635,8 @@ def summary_lines(result):
 
 
 def main():
+    if SPEC is None:
+        raise SystemExit("BENCHMARK_KIND must be apk or tests")
     arm_specs = json.loads(os.environ["APK_ARMS"])
     apps = json.loads(os.environ["APK_APPS"])
     pairs = json.loads(os.environ["APK_PAIRS"])
@@ -583,7 +654,11 @@ def main():
         summary += summary_lines(result) + [""]
     with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as stream:
         stream.write("\n".join(summary) + "\n")
-    persist_results(outputs, "Record APK benchmark")
+    # Only dispatched runs are benchmark records; a push run checks the harness itself.
+    if os.environ.get("GITHUB_EVENT_NAME") == "workflow_dispatch":
+        persist_results(outputs, SPEC["subject"])
+    else:
+        print(f"not published: {os.environ.get('GITHUB_EVENT_NAME')} run")
     return 0 if all(r["valid"] or (r["smoke"] and r["failure_class"] is None) for r in results.values()) else 1
 
 

@@ -107,7 +107,7 @@ def identity(engine, scenario):
             "head": required_env("GITHUB_SHA"), "run_id": required_env("GITHUB_RUN_ID"),
             "run_attempt": required_env("GITHUB_RUN_ATTEMPT"), "app": required_env("APK_APP"),
             "pair": required_env("APK_PAIR"), "arm": required_env("APK_ARM"),
-            "ancestor": "cold" if scenario in ("warm", "lib") else "self"}
+            "ancestor": "cold" if scenario in ("warm", "test", "lib") else "self"}
 def outputs(upload, cache_path, cache_key):
     text = f"upload={'true' if upload else 'false'}\npath={cache_path}\nkey={cache_key}\n"
     dest = os.environ.get("GITHUB_OUTPUT")
@@ -331,7 +331,7 @@ def restore(engine, scenario, op):
     op.update(status="ok",key=key(engine,"cold"),cap_bytes=cap,headroom_bytes=HEADROOM,archive_bytes=c["archive_bytes"],manifest_bytes=len(raw),manifest_sha256=hashlib.sha256(raw).hexdigest(),combined_bytes=total,ancestor_identity=meta["ancestor_identity"],components=[{"file":filename,"archive_bytes":c["archive_bytes"],"archive_sha256":c["archive_sha256"],"entries":actual,"raw_bytes":actualraw,"roots":c["roots"]}])
 
 def main(argv=None):
-    p=argparse.ArgumentParser(); p.add_argument("command",choices=("pack","restore")); p.add_argument("--engine",required=True,choices=("stock","bazel")); p.add_argument("--scenario",required=True,choices=("cold","warm","lib")); a=p.parse_args(argv)
+    p=argparse.ArgumentParser(); p.add_argument("command",choices=("pack","restore")); p.add_argument("--engine",required=True,choices=("stock","bazel")); p.add_argument("--scenario",required=True,choices=("cold","warm","test","lib")); a=p.parse_args(argv)
     op={"command":a.command,"engine":a.engine,"scenario":a.scenario,"head":os.environ.get("GITHUB_SHA"),"run_id":os.environ.get("GITHUB_RUN_ID"),"run_attempt":os.environ.get("GITHUB_RUN_ATTEMPT"),"status":"error","error":None,"started_epoch":time.time(),"started_monotonic_ns":time.monotonic_ns(),"components":[]}; rc=0
     try: (pack if a.command=="pack" else restore)(a.engine,a.scenario,op)
     except Exception as e:

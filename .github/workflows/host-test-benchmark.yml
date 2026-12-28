@@ -47,7 +47,7 @@ on:
         type: choice
         options: ['1', '4']
       diagnostics:
-        description: Upload credential-scanned Bazel traces and execution logs
+        description: Upload credential-scanned Bazel traces and execution logs, and each row's test result files
         required: true
         default: false
         type: boolean

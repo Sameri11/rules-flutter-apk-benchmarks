@@ -5,9 +5,11 @@ Every function reads files or text and raises HostTestError when a result cannot
 """
 from __future__ import annotations
 
+import argparse
 import hashlib
 import json
 from pathlib import Path
+import sys
 import xml.etree.ElementTree as ET
 
 KERNEL_MNEMONIC = "DartTestKernel"
@@ -102,11 +104,17 @@ def parse_machine(text, package):
     return sorted(set(suites.values())), records, done, errors
 
 
-def stock_records(tree: Path, package, text, returncode):
+def machine_records(package, text, returncode):
+    """Returns (suite files, case records) of a fully passing flutter test --machine run."""
     suites, records, done, errors = parse_machine(text, package)
     if returncode or not done or errors or any(record[3] != "pass" for record in records):
         raise HostTestError(f"{package}: stock tests failed (exit {returncode}, done {done}, "
                             f"{errors} errors, {sum(r[3] != 'pass' for r in records)} non-passing cases)")
+    return suites, records
+
+
+def stock_records(tree: Path, package, text, returncode):
+    suites, records = machine_records(package, text, returncode)
     if suites != source_suites(tree, package):
         raise HostTestError(f"{package}: stock suites differ from the source test inventory")
     return records
@@ -198,6 +206,18 @@ def junit_records(tree: Path, packages):
     return records, labels
 
 
+def kept_records(row_dir: Path, packages):
+    """Case records from a row's kept diagnostics: stock machine output, else Bazel JUnit files."""
+    machine = row_dir / "machine"
+    if machine.is_dir():
+        return [record for package in packages
+                for record in machine_records(package, (machine / (package + ".jsonl")).read_text(), 0)[1]]
+    records, labels = junit_records(row_dir, packages)
+    if not labels:
+        raise HostTestError(f"{row_dir} holds neither machine output nor JUnit files")
+    return records
+
+
 def _worker(spawn):
     return "worker" in str(spawn.get("runner", "")).lower()
 
@@ -246,3 +266,29 @@ def bazel_gates(scenario, declared, results, summaries, junit_labels, kernels, e
             "remote_hits": len(hits), "remote_misses": len(declared) - len(hits),
             "executed_kernels": len(executed), "worker_kernels": sum(map(_worker, executed)),
             "edited_target_ran": edited_target_ran, "edited_kernel_ran": edited_kernel_ran}
+
+
+def main(argv=None):
+    import manifest
+    parser = argparse.ArgumentParser(description="Re-checks a kept row's cases against the app's pinned inventory.")
+    parser.add_argument("command", choices=("inventory",))
+    parser.add_argument("app")
+    parser.add_argument("row_dir", type=Path, help="one row's directory from a diagnostics artifact")
+    parser.add_argument("--edited", action="store_true", help="expect the test edit's inventory")
+    args = parser.parse_args(argv)
+    tests = manifest.load(args.app).get("tests")
+    if tests is None:
+        raise SystemExit(f"app {args.app!r} has no tests section")
+    try:
+        records = kept_records(args.row_dir, tests["packages"])
+        observed = check_inventory(records, tests["case_count"],
+                                   tests["edited_inventory_sha256" if args.edited else "inventory_sha256"])
+    except HostTestError as error:
+        print(f"rejected: {error}", file=sys.stderr)
+        return 1
+    print(f"{len(records)} cases, inventory {observed}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

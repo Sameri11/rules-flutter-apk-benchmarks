@@ -97,6 +97,8 @@ A row is valid only when:
 
 Records go to `results/<app>/host-tests/<run-id>-<attempt>.json` (`"kind": "tests"`, schema 1).
 
+With `diagnostics`, every row also uploads the files its cases were read from (stock `--machine` output, Bazel JUnit files). `python3 harness/host_tests.py inventory <app> <row dir> [--edited]` re-checks one downloaded row against the manifest's inventory.
+
 ## Results
 
 The report job writes one APK record per app to `results/<app>/<run-id>-<attempt>.json` on this repository's `benchmark-results` branch (schema 3); host-test records live under `results/<app>/host-tests/`. Only dispatched runs publish records. The run summary shows each app's verdict table, every row, seeds, cost and classified issues. `python3 harness/report.py show <record.json>` renders a stored record. A partial or failed attempt is invalid; redispatch rather than mixing attempts.

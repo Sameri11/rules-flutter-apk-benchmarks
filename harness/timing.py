@@ -1119,6 +1119,8 @@ def cmd_run(args):
         state["required_result_epoch"] = time.time()
         state["required_result_duration_seconds"] = round(
             state["required_result_epoch"] - required_start, 6)
+        if KIND == "tests":
+            keep_test_results(args.engine, tree, stock_outputs)
         if args.engine == "bazel":
             keep_diagnostics(profile_path, exec_log, state)
             state["bazel_profile"] = collect_profile(profile_path)
@@ -1240,6 +1242,24 @@ def cmd_run(args):
 
 def diagnostics_requested():
     return os.environ.get("APK_DIAGNOSTICS") == "true"
+
+
+def keep_test_results(engine, tree, stock_outputs):
+    """Keeps the files the case inventory was read from, so `host_tests.py inventory` can re-check them."""
+    if not diagnostics_requested():
+        return
+    out = Path(os.environ["RUNNER_TEMP"]) / "apk-diagnostics" / os.environ["APK_ROW_ID"]
+    for package, text in stock_outputs:
+        target = out / "machine" / (package + ".jsonl")
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(text)
+    if engine == "bazel":
+        for package in TESTS["packages"]:
+            source = tree / "bazel-testlogs" / package
+            for xml in source.rglob("test.xml"):
+                target = out / "bazel-testlogs" / package / xml.relative_to(source)
+                target.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(xml, target)
 
 
 def keep_diagnostics(profile_path, exec_log, state):

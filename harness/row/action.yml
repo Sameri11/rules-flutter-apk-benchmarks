@@ -276,7 +276,7 @@ runs:
         path: ${{ runner.temp }}/apk-timing/logs/bazel-*.log
         if-no-files-found: ignore
     - name: Upload credential-scanned Bazel diagnostics
-      if: always() && inputs.diagnostics == 'true' && inputs.engine == 'bazel'
+      if: always() && inputs.diagnostics == 'true' && (inputs.engine == 'bazel' || inputs.kind == 'tests')
       uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
       with:
         name: bazel-diagnostics-${{ inputs.app }}-${{ github.run_id }}-${{ github.run_attempt }}-${{ inputs.pair }}-${{ inputs.arm }}-${{ inputs.scenario }}

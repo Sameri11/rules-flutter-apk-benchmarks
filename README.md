@@ -103,11 +103,13 @@ With `diagnostics`, every row that passes validation also uploads the files its 
 
 The report job writes one APK record per app to `results/<app>/<run-id>-<attempt>.json` on this repository's `benchmark-results` branch (schema 3); host-test records live under `results/<app>/host-tests/`. The run summary shows each app's verdict table, every row, seeds, cost and classified issues. `python3 harness/report.py show <record.json>` renders a stored record. A partial or failed attempt is invalid; redispatch rather than mixing attempts.
 
-Earlier Smooth records (schemas 1 and 2, from the harness that lived in the Smooth repository) remain on [`Sameri11/smooth-app` `benchmark-results`](https://github.com/Sameri11/smooth-app/tree/benchmark-results/results). They are historical; this harness does not render them.
+Earlier Smooth records (schemas 1 and 2, from the harness that lived in the Smooth repository) remain on [`Sameri11/smooth-app` `benchmark-results`](https://github.com/Sameri11/smooth-app/tree/benchmark-results/results). They are historical; this harness does not render them. The former host-test records there, up to run [51274195946](https://github.com/Sameri11/smooth-app/actions/runs/51274195946), used a smaller fixture and another method, so they do not compare with the ones here.
 
 ### Current baselines
 
 Four-pair runs, `valid: true`, A stock and B Bazel at the same app commit. Each cell is d̂ with its 90% interval in seconds.
+
+APK:
 
 | App | Run | App commit | Rules commit | Cold | Warm | Edit |
 |---|---|---|---|---|---|---|
@@ -115,7 +117,15 @@ Four-pair runs, `valid: true`, A stock and B Bazel at the same app commit. Each 
 | `buzz` | [51276471164](https://github.com/Sameri11/rules-flutter-apk-benchmarks/actions/runs/51276471164) | `ed6633b4f6beeede7ac89f2f91648dd8f507d7d0` | `fb511dcc1f906394cbca006179f3363aaf97629a` | B slower +575.0 [+431.8, +718.3] | B faster −73.9 [−106.4, −41.3] | B faster −79.3 [−109.2, −49.4] |
 | `daily-you` | [51130636522](https://github.com/Sameri11/rules-flutter-apk-benchmarks/actions/runs/51130636522) | `4020895d2bb489a445a183c9d4179d8c18280b58` | `8d97029b4d7e01bfff3e89ac12668efe1c0a5467` | B slower +403.9 [+301.4, +506.4] | B faster −56.3 [−76.6, −36.1] | B faster −56.9 [−68.6, −45.2] |
 
-The `daily-you` manifest's `default_ref` is a child of the baseline commit that changes only a comment. The `smooth` manifest's `default_ref` has moved to `a52bacd1176e0a6e9e13db38f699966732be4d7e`, which adds the host-test targets' data and refreshed test lock files; the baseline above keeps its recorded commit.
+Host tests:
+
+| App | Run | App commit | Rules commit | Cold | Warm | Test edit | Library edit |
+|---|---|---|---|---|---|---|---|
+| `smooth` | [52273934452](https://github.com/Sameri11/rules-flutter-apk-benchmarks/actions/runs/52273934452) | `a52bacd1176e0a6e9e13db38f699966732be4d7e` | `8fff8960537870e687827de657da2216b87110cf` | B slower +195.6 [+69.5, +321.7] | B faster −138.0 [−155.0, −120.9] | B faster −108.9 [−121.9, −95.9] | B faster −33.9 [−55.2, −12.6] |
+
+The cold verdict depends on the runner host: the deltas are +233.7 to +265.1 s on the three Azure-hosted pairs and +36.0 s on the AWS-hosted one. An earlier valid run of the same commits, [52263873405](https://github.com/Sameri11/rules-flutter-apk-benchmarks/actions/runs/52263873405), drew two pairs of each host and read "no clear difference" for cold (+120.5 [−0.5, +241.5]). It read the same for the library edit (+10.0 [−86.7, +106.7]), because one Bazel row's command ran about 160 s longer in Bazel's combined load, analysis and build phase, without a longer critical path; its other three deltas were −29.4 to −32.3 s. Its warm and test-edit verdicts were "B faster" too.
+
+The `daily-you` manifest's `default_ref` is a child of the baseline commit that changes only a comment. The `smooth` manifest's `default_ref` has moved to `a52bacd1176e0a6e9e13db38f699966732be4d7e`, which adds the host-test targets' data and refreshed test lock files; the APK baseline above keeps its recorded commit.
 
 ## Adding an app
 

@@ -858,11 +858,13 @@ PROFILE_PHASES = {
     "Load and analyze dependencies", "Load, analyze dependencies and build artifacts",
     "Analyze licenses", "Prepare for build", "Build artifacts", "Complete build",
 }
-PROFILE_MNEMONICS = (
-    "DartJitKernel", "FlutterAssetBundle", "FlutterAssetCopy",
-    "PackageAndroidResources", "ApkBuilder", "AndroidZipAlign",
-    "ApkSignerTool", "DexBuilder", "Desugar", "Javac", "KotlinCompile",
-)
+PROFILE_MNEMONICS = {
+    "apk": ("DartJitKernel", "FlutterAssetBundle", "FlutterAssetCopy",
+            "PackageAndroidResources", "ApkBuilder", "AndroidZipAlign",
+            "ApkSignerTool", "DexBuilder", "Desugar", "Javac", "KotlinCompile"),
+    "tests": ("DartLibKernel", "DartTestDeps", "DartTestKernel",
+              "FlutterTestAssets", "PubLockOracle", "TestRunner"),
+}
 
 
 def collect_profile(path):
@@ -882,7 +884,7 @@ def collect_profile(path):
                                        "remote_count": 0, "remote_duration_seconds": 0.0,
                                        "unknown_location_count": 0,
                                        "unknown_location_duration_seconds": 0.0}
-                                for name in PROFILE_MNEMONICS}
+                                for name in PROFILE_MNEMONICS[KIND]}
         profile_end = 0.0
         for event in events:
             if not isinstance(event, dict):

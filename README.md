@@ -1,6 +1,6 @@
 # rules_flutter APK benchmarks
 
-Compares stock Flutter/Gradle with [rules_flutter](https://github.com/Sameri11/rules_flutter) Bazel builds of the same Android app's debug APK. One harness serves every app: an app is a manifest under `apps/<app>/app.json`, and the harness logic never branches per app.
+Compares stock Flutter/Gradle with [rules_flutter](https://github.com/Sameri11/rules_flutter) Bazel builds of the same Android app's debug APK, and stock `flutter test` with `bazel test` on the same app's host tests. One harness serves every app: an app is a manifest under `apps/<app>/app.json`, and the harness logic never branches per app. Both benchmarks run the same jobs from one reusable workflow; the [host-test benchmark](#host-test-benchmark) section lists where tests differ.
 
 ## Running
 
@@ -18,7 +18,7 @@ Use **Actions → Stock vs Bazel APK benchmark → Run workflow**.
 
 The default compares stock (A) with Bazel (B) at each app's default ref. For a rules speed claim, set both arms to `bazel`, A at `main` and B at the candidate rules ref, keeping the app ref the same.
 
-The workflow needs the repository secrets `BAZEL_CACHE_HOST`, `BAZEL_CACHE_PROJECT_ID` and `BAZEL_CACHE_TOKEN_RW` for the remote cache. Runs queue one at a time.
+The workflow needs the repository secrets `BAZEL_CACHE_HOST`, `BAZEL_CACHE_PROJECT_ID` and `BAZEL_CACHE_TOKEN_RW` for the remote cache. Runs of both benchmarks share one queue and run one at a time; a new dispatch waits rather than cancelling a waiting one.
 
 ## Method
 
@@ -79,9 +79,27 @@ The run before it, on Smooth's own harness ([50796232943](https://github.com/Sam
 
 Every validity issue is classed `infrastructure` or `finding`. A row or lock job is `infrastructure` when the failure itself names a transient network cause: HTTP 429 or 5xx, a connect or read timeout, a reset or refused connection, or a failed host lookup. Only the failure is read: Bazel `ERROR:` blocks (with their fetch traceback), Gradle's "What went wrong" block, or else the last 40 lines of the failed step (curl, `flutter precache`, `sdkmanager`). Warnings are not read, so Bazel's 404 warnings for fallback URLs that a later URL served do not count. A permanent fetch failure, such as a 404 or Gradle "Could not find", is a `finding`. A record whose issues are all `infrastructure` has `failure_class: infrastructure`: redispatch it; it is not a benchmark finding. Release downloads are not mirrored: the timed fetch work stays what a real consumer CI does.
 
+## Host-test benchmark
+
+Use **Actions → Stock vs Bazel host-test benchmark → Run workflow**. It takes the APK benchmark's inputs except `abis`, and it rejects any selected app without a `tests` section in its manifest. Everything above applies (pairs, order, seeds, remote-cache salts, prepared lock, row clock, verdict rule, failure classes) except:
+
+- **Commands.** Stock runs `flutter test --no-pub --machine` in each of the manifest's `tests.packages`, after a locked `pub get` in each. Bazel runs `bazel test` on `tests.targets` with the shared policy flags (isolated output base and caches, `--jobs=128`, `--remote_download_outputs=toplevel`, remote and lockfile settings) plus `--keep_going --test_output=errors` and a JSON execution log; none of the APK flags. Rows install no Android SDK packages.
+- **Rows.** Stock: cold and warm. Bazel: cold, warm, a test-only edit (`tests.edits.test`) and a library edit (`tests.edits.library`). Verdicts compare cold with cold, and stock warm with Bazel warm, test edit and library edit.
+- **Lock preparation.** `bazel test --nobuild` exits non-zero after a successful analysis, so the lock job's update run is logged, not judged; a full strict `bazel test --lockfile_mode=error` decides.
+- **Clock.** The row clock ends after the results are validated.
+
+A row is valid only when:
+
+- the cases it ran (package, suite, name, all passing) equal the manifest's pinned inventory: `tests.case_count` cases with SHA-256 `tests.inventory_sha256`, or `tests.edited_inventory_sha256` for the test edit row; stock suites equal the package's `test/**/*_test.dart` files;
+- Bazel's declared test targets, its event-stream results and its JUnit files name the same labels, each with one passing, uncached-locally result, and every executed test kernel compile ran in a persistent worker;
+- cold: no result came from the remote cache and every test's kernel was compiled; warm: every result came from the remote cache and no kernel was compiled; each edit row: the edited target re-ran and its kernel was recompiled;
+- on cold rows, after the clock stops, each of `tests.controls` (a broken assertion and a broken library input) is applied in turn and the named test target must fail with the named case; the source is restored and its hash checked. Bazel controls only read the remote cache.
+
+Records go to `results/<app>/host-tests/<run-id>-<attempt>.json` (`"kind": "tests"`, schema 1).
+
 ## Results
 
-The report job writes one record per app to `results/<app>/<run-id>-<attempt>.json` on this repository's `benchmark-results` branch (schema 3). The run summary shows each app's verdict table, every row, seeds, cost and classified issues. `python3 harness/report.py show <record.json>` renders a stored record. A partial or failed attempt is invalid; redispatch rather than mixing attempts.
+The report job writes one APK record per app to `results/<app>/<run-id>-<attempt>.json` on this repository's `benchmark-results` branch (schema 3); host-test records live under `results/<app>/host-tests/`. Only dispatched runs publish records. The run summary shows each app's verdict table, every row, seeds, cost and classified issues. `python3 harness/report.py show <record.json>` renders a stored record. A partial or failed attempt is invalid; redispatch rather than mixing attempts.
 
 Earlier Smooth records (schemas 1 and 2, from the harness that lived in the Smooth repository) remain on [`Sameri11/smooth-app` `benchmark-results`](https://github.com/Sameri11/smooth-app/tree/benchmark-results/results). They are historical; this harness does not render them.
 
@@ -95,7 +113,7 @@ Four-pair runs, `valid: true`, A stock and B Bazel at the same app commit. Each 
 | `buzz` | [51276471164](https://github.com/Sameri11/rules-flutter-apk-benchmarks/actions/runs/51276471164) | `ed6633b4f6beeede7ac89f2f91648dd8f507d7d0` | `fb511dcc1f906394cbca006179f3363aaf97629a` | B slower +575.0 [+431.8, +718.3] | B faster −73.9 [−106.4, −41.3] | B faster −79.3 [−109.2, −49.4] |
 | `daily-you` | [51130636522](https://github.com/Sameri11/rules-flutter-apk-benchmarks/actions/runs/51130636522) | `4020895d2bb489a445a183c9d4179d8c18280b58` | `8d97029b4d7e01bfff3e89ac12668efe1c0a5467` | B slower +403.9 [+301.4, +506.4] | B faster −56.3 [−76.6, −36.1] | B faster −56.9 [−68.6, −45.2] |
 
-The `daily-you` manifest's `default_ref` is a child of the baseline commit that changes only a comment.
+The `daily-you` manifest's `default_ref` is a child of the baseline commit that changes only a comment. The `smooth` manifest's `default_ref` has moved to `a52bacd1176e0a6e9e13db38f699966732be4d7e`, which adds the host-test targets' data and refreshed test lock files; the baseline above keeps its recorded commit.
 
 ## Adding an app
 
@@ -134,6 +152,12 @@ The setup hook runs with `bash` in the row's tree after the tools are installed 
 | `apk.native_libs` | yes | Libraries every requested ABI must contain, e.g. `["libflutter.so"]`. |
 | `apk.signers` | yes | Expected signer count. |
 | `checked_sources` | yes | Git pathspecs whose tracked contents must be unchanged by a build. |
+| `tests` | no | Host-test benchmark settings; required by that benchmark. |
+| `tests.targets` | yes | Bazel test targets the Bazel rows run. |
+| `tests.packages` | yes | Package directories where stock runs `pub get` and `flutter test`. |
+| `tests.case_count`, `tests.inventory_sha256`, `tests.edited_inventory_sha256` | yes | Pinned case inventory, unedited and after the test edit. |
+| `tests.edits.test`, `tests.edits.library` | yes | Edits shaped like `edit`, plus `target` (the test that must re-run) and `kernel_target` (its kernel, which must be recompiled). |
+| `tests.controls.assertion`, `tests.controls.input` | yes | Broken-input edits shaped like `edit`, plus `target` and `failing_case`, a case name that must fail. |
 
 ## Limits
 

@@ -51,8 +51,6 @@ on:
         required: true
         default: false
         type: boolean
-  push:
-    branches: [feat/host-tests]
 
 permissions:
   contents: read
@@ -68,13 +66,13 @@ jobs:
     uses: ./.github/workflows/benchmark.yml
     with:
       kind: tests
-      apps: ${{ inputs.apps || 'smooth' }}
-      a_engine: ${{ inputs.a_engine || 'stock' }}
+      apps: ${{ inputs.apps }}
+      a_engine: ${{ inputs.a_engine }}
       a_app_ref: ${{ inputs.a_app_ref }}
-      a_rules_ref: ${{ inputs.a_rules_ref || 'main' }}
-      b_engine: ${{ inputs.b_engine || 'bazel' }}
+      a_rules_ref: ${{ inputs.a_rules_ref }}
+      b_engine: ${{ inputs.b_engine }}
       b_app_ref: ${{ inputs.b_app_ref }}
-      b_rules_ref: ${{ inputs.b_rules_ref || 'main' }}
-      pairs: ${{ inputs.pairs || '1' }}
-      diagnostics: ${{ inputs.diagnostics || false }}
+      b_rules_ref: ${{ inputs.b_rules_ref }}
+      pairs: ${{ inputs.pairs }}
+      diagnostics: ${{ inputs.diagnostics }}
     secrets: inherit

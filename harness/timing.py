@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run one isolated, timed stock-Flutter or Bazel debug APK build."""
+"""Run one isolated, timed stock-Flutter or Bazel row: a debug APK build or the host tests."""
 from __future__ import annotations
 
 import argparse
@@ -23,6 +23,7 @@ import tempfile
 import time
 import zipfile
 
+import host_tests
 import manifest
 from failures import transient_failure_lines
 
@@ -38,6 +39,8 @@ BAZELISK = Path(os.environ.get("RUNNER_TEMP", tempfile.gettempdir())) / "cache-s
 RULES = WS / ".ci-rules"
 DOWNLOADER_CONFIG = RULES / ".bazelrc.android.downloader"
 APP = manifest.load(os.environ.get("APK_APP", ""), os.environ.get("APK_ABIS"))
+KIND = os.environ.get("BENCHMARK_KIND", "")
+TESTS = APP.get("tests")
 EDIT_REL = APP["edit"]["file"]
 MARKER = APP["edit"]["marker"].encode()
 FLUTTER_DIR = APP["flutter_dir"]
@@ -61,7 +64,16 @@ def bazel_version():
 
 
 RESOURCE_SAMPLE_SECONDS = 1.0
-SCENARIOS = ("cold", "warm", "lib")
+SCENARIOS = ("cold", "warm", "test", "lib")
+# The rows each kind times per engine; the workflow runs exactly these.
+ROW_SCENARIOS = {"apk": {"stock": ("cold", "warm"), "bazel": ("cold", "warm", "lib")},
+                 "tests": {"stock": ("cold", "warm"), "bazel": ("cold", "warm", "test", "lib")}}
+TIMED_COMMANDS = {"apk": {"stock": "stock-flutter-build-apk", "bazel": "bazel-build-apk"},
+                  "tests": {"stock": "stock-flutter-test", "bazel": "bazel-test"}}
+TIMED_NAMES = {name for names in TIMED_COMMANDS.values() for name in names.values()}
+STATE_KIND = {"apk": "debug-apk-timing", "tests": "host-test-timing"}
+ENVELOPE_KIND = {"apk": "current-debug-apk-timing", "tests": "current-host-test-timing"}
+STOCK_TEST_ARGV = ("test", "--no-pub", "--machine")
 ENGINES = ("stock", "bazel")
 ARMS = ("a", "b")
 X86_64_MACHINE = 62
@@ -198,7 +210,7 @@ def write_bazel_log(name, output):
     return path
 
 def command(state, name, argv, cwd, env, timeout=3600, *, output_limit=5000,
-            sample_resources=False):
+            sample_resources=False, check=True):
     start_epoch, start_mono = time.time(), time.monotonic()
     safe_argv = [str(x) for x in argv]
     stored_argv = [re.sub(r"^--profile=.*$", "--profile=[temporary]", arg) for arg in safe_argv]
@@ -207,7 +219,7 @@ def command(state, name, argv, cwd, env, timeout=3600, *, output_limit=5000,
         timeout = min(timeout, deadline - time.time())
         if timeout <= 0:
             raise RuntimeError("global APK timing deadline exhausted")
-    if name in ("stock-flutter-build-apk", "bazel-build-apk"):
+    if name in TIMED_NAMES:
         print(f"APK_TIMING_HEARTBEAT build_started engine={state['identity']['engine']} scenario={state['identity']['scenario']}", flush=True)
     proc = subprocess.Popen(safe_argv, cwd=cwd, env=env, stdout=subprocess.PIPE,
                             stderr=subprocess.STDOUT, text=True, errors="replace",
@@ -273,7 +285,7 @@ def command(state, name, argv, cwd, env, timeout=3600, *, output_limit=5000,
            "exit_code": rc, "output_tail": text[-output_limit:]}
     if log_path:
         row["output_log"] = str(log_path)
-    if name == "bazel-build-apk":
+    if name in TIMED_NAMES and name.startswith("bazel-"):
         failed_urls = network_429_urls(text)
         row["network_429_urls"] = failed_urls
         row["network_429_count"] = len(failed_urls)
@@ -291,7 +303,7 @@ def command(state, name, argv, cwd, env, timeout=3600, *, output_limit=5000,
         row["system_memory"] = memory
     state.setdefault("commands", []).append(row)
     save(state)
-    if rc:
+    if rc and check:
         raise RuntimeError(f"{name} exited {rc}; output tail: {row['output_tail']}")
     return text
 
@@ -471,6 +483,8 @@ def require_policy_apk(scenario, references, apk_sha256):
 
 
 def cmd_prepare(args):
+    if args.scenario not in ROW_SCENARIOS[KIND][args.engine]:
+        raise RuntimeError(f"{KIND} rows have no {args.engine} {args.scenario} scenario")
     download_outputs = requested_download_outputs(args.engine, args.scenario)
     bazel_jobs = requested_bazel_jobs(args.engine, args.scenario)
     ROOT.mkdir(parents=True, exist_ok=True)
@@ -509,14 +523,21 @@ def cmd_prepare(args):
                     "rules_revision": os.environ.get("RULES_SHA", ""), "edit_source_sha256": file_hash(tree / EDIT_REL),
                     "flutter": flutter_pin(),
                     "bazel": {"version": bazel_version()} if args.engine == "bazel" else None}
-    state = {"schema": 1, "kind": "debug-apk-timing", "status": "prepared",
+    if KIND == "apk":
+        build_config = {"target": APK_TARGET if args.engine == "bazel" else None,
+                        "stock_argv": APP["stock"]["argv"] if args.engine == "stock" else None,
+                        "abis": APP["abis"],
+                        "mode": "debug", "bazel_configuration": "fastbuild",
+                        "bazel_jobs": bazel_jobs,
+                        "java": APP["jdk"], "lockfile_mode": "error"}
+    else:
+        build_config = {"targets": TESTS["targets"] if args.engine == "bazel" else None,
+                        "packages": TESTS["packages"],
+                        "stock_argv": list(STOCK_TEST_ARGV) if args.engine == "stock" else None,
+                        "bazel_jobs": bazel_jobs, "lockfile_mode": "error"}
+    state = {"schema": 1, "kind": STATE_KIND[KIND], "status": "prepared",
              "identity": identity_row, "runner": runner_metadata(),
-             "build_config": {"target": APK_TARGET if args.engine == "bazel" else None,
-                              "stock_argv": APP["stock"]["argv"] if args.engine == "stock" else None,
-                              "abis": APP["abis"],
-                              "mode": "debug", "bazel_configuration": "fastbuild",
-                              "bazel_jobs": bazel_jobs,
-                              "java": APP["jdk"], "lockfile_mode": "error"},
+             "build_config": build_config,
              "phases": [], "commands": [], "errors": [],
              "tree": str(tree), "tracked_source": fingerprint_source_inventory(source_inventory),
              "lock_diff": lock_metadata, "artifact": None, "cache_metrics": None}
@@ -583,7 +604,8 @@ def run_remote_config(state):
 
 
 def bazel_argv(root, command_name, env, *, bep=None, remote=True, extra=(),
-               output_base=None, repository_cache=None, lockfile_mode="error"):
+               output_base=None, repository_cache=None, lockfile_mode="error",
+               targets=None, read_only=False):
     output_base = output_base or (ROOT / "bazel-output-base")
     repository_cache = repository_cache or repository_cache_path()
     args = [str(Path(os.environ.get("RUNNER_TEMP", tempfile.gettempdir())) / "bazel"),
@@ -599,27 +621,37 @@ def bazel_argv(root, command_name, env, *, bep=None, remote=True, extra=(),
     args.append("--downloader_config=" + str(DOWNLOADER_CONFIG))
     if not remote:
         args.append("--remote_cache=")
-    args += ["--repository_cache=" + str(repository_cache),
-             "--repo_env=FLUTTER_ROOT=" + str(SDK), "--repo_env=ANDROID_HOME=" + env["ANDROID_HOME"],
-             "--repo_env=ANDROID_NDK_HOME=" + env["ANDROID_NDK_HOME"],
-             manifest.bazel_platforms(APP), *APP["bazel"]["flags"], "--@rules_flutter_core//flutter:mode=debug",
-             "-c", "fastbuild", "--merge_android_manifest_permissions", "--tool_java_language_version=17",
-             "--tool_java_runtime_version=remotejdk_17", "--java_language_version=17",
-             "--java_runtime_version=remotejdk_17", "--desugar_java8_libs", "--color=no", "--curses=no",
-             "--jobs=128", "--experimental_record_metrics_for_all_mnemonics",
-             "--@@protobuf+//bazel/toolchains:prefer_prebuilt_protoc",
-             *extra]
+    args += ["--repository_cache=" + str(repository_cache), "--repo_env=FLUTTER_ROOT=" + str(SDK)]
+    if KIND == "apk":
+        args += ["--repo_env=ANDROID_HOME=" + env["ANDROID_HOME"],
+                 "--repo_env=ANDROID_NDK_HOME=" + env["ANDROID_NDK_HOME"],
+                 manifest.bazel_platforms(APP), *APP["bazel"]["flags"], "--@rules_flutter_core//flutter:mode=debug",
+                 "-c", "fastbuild", "--merge_android_manifest_permissions", "--tool_java_language_version=17",
+                 "--tool_java_runtime_version=remotejdk_17", "--java_language_version=17",
+                 "--java_runtime_version=remotejdk_17", "--desugar_java8_libs"]
+    args += ["--color=no", "--curses=no", "--jobs=128"]
+    if KIND == "apk":
+        args += ["--experimental_record_metrics_for_all_mnemonics",
+                 "--@@protobuf+//bazel/toolchains:prefer_prebuilt_protoc"]
+    args += extra
     if remote:
         policy = _ACTIVE_STATE["remote_cache"]
+        # Control runs after a cold row read its uploads but never add to them.
+        accept, upload = (True, False) if read_only else (policy["accept_cached"], policy["upload_local_results"])
         args += ["--experimental_remote_scrubbing_config=" + str(scrub), "--remote_executor=",
-                 "--remote_accept_cached=" + str(policy["accept_cached"]).lower(),
-                 "--remote_upload_local_results=" + str(policy["upload_local_results"]).lower(),
+                 "--remote_accept_cached=" + str(accept).lower(),
+                 "--remote_upload_local_results=" + str(upload).lower(),
                  "--remote_cache_async=false", "--remote_download_outputs=" + policy["download_outputs"],
                  "--announce_rc=false", "--nobuild_event_json_file_path_conversion"]
     if bep:
         args.append("--build_event_json_file=" + str(bep))
     args.append("--lockfile_mode=" + lockfile_mode)
-    args.append("deps(" + APK_TARGET + ")" if command_name == "aquery" else APK_TARGET)
+    if targets is not None:
+        args += targets
+    elif KIND == "tests":
+        args += TESTS["targets"]
+    else:
+        args.append("deps(" + APK_TARGET + ")" if command_name == "aquery" else APK_TARGET)
     return args
 
 
@@ -628,23 +660,89 @@ _ACTIVE_STATE = {}
 
 
 
-def apply_library_edit(path):
-    edit = APP["edit"]
+def scenario_edit(scenario):
+    """The manifest edit a scenario applies before its timed command, or None."""
+    if KIND == "tests":
+        return TESTS["edits"].get({"test": "test", "lib": "library"}.get(scenario, ""))
+    return APP["edit"] if scenario == "lib" else None
+
+
+def apply_edit(tree, edit):
+    """Applies a manifest edit to the tree; returns the bytes to restore and the edit's proof."""
+    rel, marker = edit["file"], edit["marker"].encode()
+    path = tree / rel
     old = path.read_bytes()
     oldsha = digest(old)
-    marker = MARKER in old
-    if oldsha != edit.get("sha256_before", oldsha) or marker:
-        raise RuntimeError(f"invalid measurement baseline: source sha256={oldsha}, marker_present={marker}; no forced re-execution/cache bypass")
+    present = marker in old
+    if oldsha != edit.get("sha256_before", oldsha) or present:
+        raise RuntimeError(f"invalid measurement baseline: source sha256={oldsha}, marker_present={present}; no forced re-execution/cache bypass")
     text = old.decode("utf-8")
     for index, replacement in enumerate(edit["replacements"]):
         if text.count(replacement["old"]) != 1:
-            raise RuntimeError(f"edit replacement {index} anchor is not unique in {EDIT_REL}")
+            raise RuntimeError(f"edit replacement {index} anchor is not unique in {rel}")
         text = text.replace(replacement["old"], replacement["new"])
     updated = text.encode()
-    if MARKER not in updated or digest(updated) != edit.get("sha256_after", digest(updated)):
-        raise RuntimeError(f"library edit hash or marker mismatch: {digest(updated)}")
+    if marker not in updated or digest(updated) != edit.get("sha256_after", digest(updated)):
+        raise RuntimeError(f"edit hash or marker mismatch in {rel}: {digest(updated)}")
     path.write_bytes(updated)
-    return {"path": EDIT_REL, "old_sha256": oldsha, "new_sha256": digest(updated), "marker": MARKER.decode()}
+    return old, {"path": rel, "old_sha256": oldsha, "new_sha256": digest(updated), "marker": edit["marker"]}
+
+
+def validate_host_tests(engine, scenario, tree, state, stock_outputs, bep, exec_log):
+    """Checks the row's cases against the manifest inventory and, for Bazel, its cache gates."""
+    packages = TESTS["packages"]
+    facts = None
+    if engine == "stock":
+        records = [record for package, text in stock_outputs
+                   for record in host_tests.stock_records(tree, package, text, 0)]
+    else:
+        results, summaries = host_tests.parse_bep(bep)
+        records, junit_labels = host_tests.junit_records(tree, packages)
+        facts = host_tests.bazel_gates(scenario, host_tests.declared_labels(tree, packages), results,
+                                       summaries, junit_labels, host_tests.kernel_spawns(exec_log),
+                                       scenario_edit(scenario))
+    expected = TESTS["edited_inventory_sha256"] if scenario == "test" else TESTS["inventory_sha256"]
+    inventory = host_tests.check_inventory(records, TESTS["case_count"], expected)
+    timed = [row for row in state["commands"] if row["name"] == TIMED_COMMANDS["tests"][engine]]
+    state["tests"] = {"cases": {"count": len(records), "inventory_sha256": inventory},
+                      "bazel": facts, "controls": None,
+                      "command_seconds": round(sum(row["duration_seconds"] for row in timed), 6)}
+
+
+def run_controls(engine, tree, state, env):
+    """Breaks one input per manifest control and requires the engine to fail its named case."""
+    results = []
+    for name, control in TESTS["controls"].items():
+        package, suite = host_tests.label_parts(control["target"])
+        original, proof = apply_edit(tree, control)
+        try:
+            if engine == "stock":
+                text = command(state, "stock-control-" + name,
+                               [SDK / "bin/flutter", *STOCK_TEST_ARGV, suite + ".dart"],
+                               tree / package, env, timeout=900, check=False)
+                failures = host_tests.failed_cases(host_tests.parse_machine(text, package)[1])
+            else:
+                xml = host_tests.junit_xml(tree, control["target"])
+                # A control that fails before its test runs must not read an earlier control's results.
+                xml.unlink(missing_ok=True)
+                command(state, "bazel-control-" + name,
+                        bazel_argv(tree, "test", env, extra=("--test_output=errors",),
+                                   targets=[control["target"]], read_only=True),
+                        tree, env, timeout=1800, check=False)
+                failures = ([case for _, case, outcome in host_tests.junit_cases(xml)
+                             if outcome in ("fail", "error")] if xml.is_file() else [])
+            exit_code = state["commands"][-1]["exit_code"]
+            rejected = exit_code != 0 and control["failing_case"] in failures
+            results.append({"name": name, "target": control["target"], "exit_code": exit_code,
+                            "rejected": rejected, "failing_case": control["failing_case"]})
+            if not rejected:
+                raise RuntimeError(f"control {name} was not rejected: exit {exit_code}, "
+                                   f"failing cases {failures[:5]}")
+        finally:
+            (tree / control["file"]).write_bytes(original)
+            if file_hash(tree / control["file"]) != proof["old_sha256"]:
+                raise RuntimeError(f"control {name} source was not restored")
+    return results
 
 
 def native_inventory(apk):
@@ -716,9 +814,9 @@ def validate_apk(engine, tree, scenario, state):
     save(state)
 
 
-def pub_get(tree, state, env, label):
+def pub_get(tree, state, env, label, directory=FLUTTER_DIR):
     command(state, label, [SDK / "bin/flutter", "pub", "get", "--enforce-lockfile"],
-            tree / FLUTTER_DIR, env, timeout=900)
+            tree / directory, env, timeout=900)
 
 
 def ensure_sdk_tools(state, env):
@@ -925,20 +1023,23 @@ def cmd_run(args):
     env = _ENV = job_env(args.engine, state)
     profile_path = None
     build_log = None
-    if args.scenario == "lib":
-        source_baseline = (tree / EDIT_REL).read_bytes()
-        mutation = apply_library_edit(tree / EDIT_REL)
-        state["mutation"] = mutation
+    edit = scenario_edit(args.scenario)
+    if edit:
+        source_baseline, state["mutation"] = apply_edit(tree, edit)
         save(state)
     state["status"] = "running"
     clock_path = ROOT / "workflow-clock.json"
     clock = json.loads(clock_path.read_text()) if clock_path.is_file() else {}
     required_start = float(clock.get("job_start_epoch", time.time()))
-    exec_log = ROOT / "logs" / "bazel-execution-log.binpb.zst"
-    state["build_config"]["android_api"] = os.environ.get("APK_ANDROID_API")
-    state["build_config"]["ndk"] = Path(env["ANDROID_NDK_HOME"]).name
+    # Host-test rows always need the execution log: it proves who compiled each test kernel.
+    exec_log = ROOT / "logs" / ("bazel-execution-log.json" if KIND == "tests" else "bazel-execution-log.binpb.zst")
+    timed = TIMED_COMMANDS[KIND][args.engine]
+    stock_outputs = []
+    if KIND == "apk":
+        state["build_config"]["android_api"] = os.environ.get("APK_ANDROID_API")
+        state["build_config"]["ndk"] = Path(env["ANDROID_NDK_HOME"]).name
     try:
-        if args.engine == "stock":
+        if KIND == "apk" and args.engine == "stock":
             mirror_source = SCRIPTS / "harness/stock-maven-mirror.init.gradle"
             mirror_installed = Path(env["GRADLE_USER_HOME"]) / "init.d" / mirror_source.name
             expected_mirror_hash = file_hash(mirror_source)
@@ -954,12 +1055,21 @@ def cmd_run(args):
         if args.engine == "bazel":
             with phase(state, "flutter-tools-locked-preparation"):
                 ensure_sdk_tools(state, env)
+        # Stock tests run every package; Bazel resolves the others as path dependencies.
+        pub_dirs = TESTS["packages"] if KIND == "tests" and args.engine == "stock" else [FLUTTER_DIR]
         with phase(state, "consumer-pub-get"):
-            pub_get(tree, state, env, "consumer-locked-pub-get")
-        if args.engine == "stock":
+            for directory in pub_dirs:
+                pub_get(tree, state, env, "consumer-locked-pub-get", directory)
+        if args.engine == "stock" and KIND == "apk":
             with phase(state, "stock-debug-apk-build"):
-                command(state, "stock-flutter-build-apk", manifest.stock_argv(APP, SDK / "bin/flutter"),
+                command(state, timed, manifest.stock_argv(APP, SDK / "bin/flutter"),
                         tree / FLUTTER_DIR, env, timeout=3300, sample_resources=True)
+        elif args.engine == "stock":
+            with phase(state, "stock-host-tests"):
+                for package in TESTS["packages"]:
+                    stock_outputs.append((package, command(
+                        state, timed, [SDK / "bin/flutter", *STOCK_TEST_ARGV], tree / package, env,
+                        timeout=3300, sample_resources=True)))
         else:
             bep = ROOT / "logs" / "bep.json"
             profile_path = ROOT / "logs" / "bazel-profile.json"
@@ -969,17 +1079,20 @@ def cmd_run(args):
             repo_cache = repository_cache_path()
             state["repository_cache_before"] = repository_cache_inventory(repo_cache)
             extra = ["--profile=" + str(profile_path), "--worker_quit_after_build"]
-            if diagnostics_requested():
+            if KIND == "tests":
+                extra += [*host_tests.BAZEL_TEST_FLAGS, "--execution_log_json_file=" + str(exec_log)]
+            elif diagnostics_requested():
                 extra.append("--execution_log_compact_file=" + str(exec_log))
-            with phase(state, "bazel-debug-apk-build"):
+            with phase(state, "bazel-debug-apk-build" if KIND == "apk" else "bazel-host-tests"):
                 build_log = command(
-                    state, "bazel-build-apk",
-                    bazel_argv(tree, "build", env, bep=bep, extra=extra),
+                    state, timed,
+                    bazel_argv(tree, "build" if KIND == "apk" else "test", env, bep=bep, extra=extra),
                     tree, env, timeout=3300, sample_resources=True,
                 )
             state["repository_cache_after"] = repository_cache_inventory(repo_cache)
             if not bep.is_file():
                 raise RuntimeError("Bazel did not produce required build event stream")
+        if args.engine == "bazel" and KIND == "apk":
             query = command(state, "bazel-apk-output",
                             bazel_argv(tree, "cquery", env, extra=("--output=files",)),
                             tree, env, timeout=300)
@@ -990,14 +1103,21 @@ def cmd_run(args):
                 raise RuntimeError(f"expected one {APP['bazel']['apk']} output, found {len(apks)}")
             state["bazel_apk"] = (
                 apks[0] if Path(apks[0]).is_absolute() else str(tree / apks[0]))
-        with phase(state, "artifact-validation"):
-            validate_apk(args.engine, tree, args.scenario, state)
-            if mode:
-                require_policy_apk(args.scenario, references, state["artifact"]["sha256"])
-                state["output_policy"]["passed"] = True
+        if KIND == "apk":
+            with phase(state, "artifact-validation"):
+                validate_apk(args.engine, tree, args.scenario, state)
+                if mode:
+                    require_policy_apk(args.scenario, references, state["artifact"]["sha256"])
+                    state["output_policy"]["passed"] = True
+        else:
+            with phase(state, "result-validation"):
+                validate_host_tests(args.engine, args.scenario, tree, state, stock_outputs,
+                                    bep if args.engine == "bazel" else None, exec_log)
         state["required_result_epoch"] = time.time()
         state["required_result_duration_seconds"] = round(
             state["required_result_epoch"] - required_start, 6)
+        if KIND == "tests":
+            keep_test_results(args.engine, tree, stock_outputs)
         if args.engine == "bazel":
             keep_diagnostics(profile_path, exec_log, state)
             state["bazel_profile"] = collect_profile(profile_path)
@@ -1014,9 +1134,10 @@ def cmd_run(args):
                 "internal": summary.get("internal", 0),
             }
             build_row = next((row for row in reversed(state.get("commands", []))
-                              if row.get("name") == "bazel-build-apk"), {})
+                              if row.get("name") == timed), {})
             state["network_429_urls"] = build_row.get("network_429_urls", [])
             state["network_429_count"] = build_row.get("network_429_count", 0)
+        if args.engine == "bazel" and KIND == "apk":
             with phase(state, "protoc-action-graph-post-result"):
                 compile_graph = command(
                     state, "bazel-compile-action-graph",
@@ -1052,11 +1173,15 @@ def cmd_run(args):
                 "protobuf_cpp_compile_action_count": len(protobuf_compiles),
                 "protobuf_cpp_link_action_count": len(protobuf_links),
             }
+        # Outside the clock; the controls change nothing the seed packs.
+        if KIND == "tests" and args.scenario == "cold":
+            with phase(state, "broken-input-controls"):
+                state["tests"]["controls"] = run_controls(args.engine, tree, state, env)
         state["status"] = "passed"
     except BaseException as exc:
         if args.engine == "bazel":
             build_row = next((row for row in reversed(state.get("commands", []))
-                              if row.get("name") == "bazel-build-apk"), {})
+                              if row.get("name") == timed), {})
             state["network_429_urls"] = build_row.get("network_429_urls", [])
             state["network_429_count"] = build_row.get("network_429_count", 0)
         if args.engine == "bazel" and profile_path is not None and "bazel_profile" not in state:
@@ -1070,8 +1195,8 @@ def cmd_run(args):
         state["failure"] = {"type": type(exc).__name__, "message": str(exc)[:1500]}
         state.setdefault("errors", []).append(state["failure"])
     finally:
-        if args.scenario == "lib" and state.get("mutation"):
-            path = tree / EDIT_REL
+        if edit and state.get("mutation"):
+            path = tree / edit["file"]
             path.write_bytes(source_baseline)
             state["mutation"]["restored_sha256"] = file_hash(path)
             state["mutation"]["restored_exact"] = (
@@ -1102,15 +1227,36 @@ def cmd_run(args):
                     state["required_result_epoch"] - required_start, 6)
         save(state)
     if args.scenario == "cold" and state["status"] == "passed":
+        result = (state["artifact"]["sha256"] if KIND == "apk"
+                  else state["tests"]["cases"]["inventory_sha256"])
         with Path(os.environ["GITHUB_OUTPUT"]).open("a", encoding="utf-8") as output:
-            output.write(f"apk_proof={proof_identity(ident)}/{args.scenario}/{state['artifact']['sha256']}\n")
+            output.write(f"apk_proof={proof_identity(ident)}/{args.scenario}/{result}\n")
     print(json.dumps({"status": state["status"], "failure": state.get("failure"),
-                      "artifact": state.get("artifact"), "required_result_duration_seconds": state.get("required_result_duration_seconds")}))
+                      "artifact": state.get("artifact"), "tests": state.get("tests"),
+                      "required_result_duration_seconds": state.get("required_result_duration_seconds")}))
     return 0 if state["status"] == "passed" else 1
 
 
 def diagnostics_requested():
     return os.environ.get("APK_DIAGNOSTICS") == "true"
+
+
+def keep_test_results(engine, tree, stock_outputs):
+    """Keeps the files the case inventory was read from, so `host_tests.py inventory` can re-check them."""
+    if not diagnostics_requested():
+        return
+    out = Path(os.environ["RUNNER_TEMP"]) / "apk-diagnostics" / os.environ["APK_ROW_ID"]
+    for package, text in stock_outputs:
+        target = out / "machine" / (package + ".jsonl")
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(text)
+    if engine == "bazel":
+        for package in TESTS["packages"]:
+            source = tree / "bazel-testlogs" / package
+            for xml in source.rglob("test.xml"):
+                target = out / "bazel-testlogs" / package / xml.relative_to(source)
+                target.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(xml, target)
 
 
 def keep_diagnostics(profile_path, exec_log, state):
@@ -1134,20 +1280,27 @@ def keep_diagnostics(profile_path, exec_log, state):
     else:
         kept["bazel_profile"] = {"status": "missing"}
     if exec_log.is_file():
-        proc = subprocess.Popen(["zstd", "-q", "-d", "-c", str(exec_log)], stdout=subprocess.PIPE)
+        compressed = exec_log.suffix == ".zst"
+        proc = (subprocess.Popen(["zstd", "-q", "-d", "-c", str(exec_log)], stdout=subprocess.PIPE)
+                if compressed else None)
+        stream = proc.stdout if proc else exec_log.open("rb")
         status = "unreadable"
         try:
-            for _ in timing_cache.guarded(proc.stdout, secrets, exec_log):
+            for _ in timing_cache.guarded(stream, secrets, exec_log):
                 pass
             status = "kept"
         except timing_cache.CacheError:
             status = "credential found"
         finally:
-            proc.stdout.close()
-            if proc.wait() and status == "kept":
+            stream.close()
+            if proc and proc.wait() and status == "kept":
                 status = "unreadable"
         if status == "kept":
-            shutil.copyfile(exec_log, out / exec_log.name)
+            if compressed:
+                shutil.copyfile(exec_log, out / exec_log.name)
+            else:
+                with exec_log.open("rb") as source, gzip.open(out / (exec_log.name + ".gz"), "wb") as target:
+                    shutil.copyfileobj(source, target)
             kept["execution_log"] = {"status": status, "bytes": exec_log.stat().st_size}
         else:
             kept["execution_log"] = {"status": status}
@@ -1161,7 +1314,7 @@ def cmd_emit(args):
     try:
         state = state_load()
     except Exception as exc:
-        state = {"schema": 1, "kind": "debug-apk-timing", "status": "failed",
+        state = {"schema": 1, "kind": STATE_KIND[KIND], "status": "failed",
                  "failure": {"type": type(exc).__name__, "message": str(exc)[:1000]},
                  "identity": {"head": os.environ.get("GITHUB_SHA", ""),
                               "run_id": os.environ.get("GITHUB_RUN_ID", ""),
@@ -1186,11 +1339,10 @@ def cmd_emit(args):
             record["transient_failure_lines"] = transient_failure_lines(record.pop("output", ""))
             transient_lines += record["transient_failure_lines"]
         state["download_failures"] = records
-    timed_names = {"stock-flutter-build-apk", "bazel-build-apk"}
     compact_commands = []
     for row in state.get("commands", []):
         compact = {key: row.get(key) for key in ("name", "duration_seconds", "exit_code")}
-        if row.get("name") in timed_names:
+        if row.get("name") in TIMED_NAMES:
             compact["argv"] = row.get("argv")
         if row.get("transient_failure_lines"):
             compact["transient_failure_lines"] = row["transient_failure_lines"]
@@ -1207,9 +1359,9 @@ def cmd_emit(args):
     else:
         state["failure_class"] = "build"
     row_id = os.environ.get("APK_ROW_ID", "")
-    if not re.fullmatch(r"[0-4]-[ab]-(cold|warm|lib)", row_id):
+    if not re.fullmatch(r"[0-4]-[ab]-(cold|warm|test|lib)", row_id):
         raise RuntimeError("APK_ROW_ID must name the pair, arm and scenario")
-    envelope = {"schema": 1, "kind": "current-debug-apk-timing", "app": APP["id"],
+    envelope = {"schema": 1, "kind": ENVELOPE_KIND[KIND], "app": APP["id"],
                 "head": state.get("identity", {}).get("head", os.environ.get("GITHUB_SHA", "")),
                 "run_id": state.get("identity", {}).get("run_id", os.environ.get("GITHUB_RUN_ID", "")),
                 "attempt": state.get("identity", {}).get("attempt", os.environ.get("GITHUB_RUN_ATTEMPT", "")),
@@ -1248,14 +1400,18 @@ def cmd_prepare_lock(_args):
     output_base = scratch / "output-base"
     repository_cache = scratch / "repository-cache"
     try:
-        result = subprocess.run(
-            bazel_argv(tree, "build", env, remote=False, extra=("--nobuild",),
-                       output_base=output_base, repository_cache=repository_cache,
-                       lockfile_mode="error"),
-            cwd=tree, env=env, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
-        write_bazel_log("prepare-lock-error", result.stdout)
-        regenerated = False
-        if result.returncode:
+        if KIND == "tests":
+            regenerated = prepare_test_lock(tree, env, probe_state, output_base, repository_cache)
+            result = None
+        else:
+            result = subprocess.run(
+                bazel_argv(tree, "build", env, remote=False, extra=("--nobuild",),
+                           output_base=output_base, repository_cache=repository_cache,
+                           lockfile_mode="error"),
+                cwd=tree, env=env, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+            write_bazel_log("prepare-lock-error", result.stdout)
+            regenerated = False
+        if result and result.returncode:
             result = subprocess.run(
                 bazel_argv(tree, "build", env, remote=False, extra=("--nobuild",),
                            output_base=output_base, repository_cache=repository_cache,
@@ -1263,7 +1419,7 @@ def cmd_prepare_lock(_args):
                 cwd=tree, env=env, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
             write_bazel_log("prepare-lock-update", result.stdout)
             regenerated = result.returncode == 0
-        if result.returncode:
+        if result and result.returncode:
             # The step log is what the report classifies, so it gets the whole output with every
             # failed-URL warning.
             print(result.stdout, flush=True)
@@ -1305,6 +1461,30 @@ def cmd_prepare_lock(_args):
 
 
 
+def prepare_test_lock(tree, env, state, output_base, repository_cache):
+    """Updates the lock for the test targets, then requires a real strict test run to pass on it."""
+    ensure_sdk_tools(state, env)
+    # Bazel's test inputs include what the locked pub get generates.
+    pub_get(tree, state, env, "consumer-locked-pub-get")
+    before = (tree / "MODULE.bazel.lock").read_bytes() if (tree / "MODULE.bazel.lock").is_file() else b""
+    paths = {"output_base": output_base, "repository_cache": repository_cache}
+    # test --nobuild exits 1 even after a clean analysis; the strict run below decides.
+    update = subprocess.run(
+        bazel_argv(tree, "test", env, remote=False, extra=("--nobuild",), lockfile_mode="update", **paths),
+        cwd=tree, env=env, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    write_bazel_log("prepare-lock-update", update.stdout)
+    print(f"lock update exited {update.returncode}", flush=True)
+    strict = subprocess.run(
+        bazel_argv(tree, "test", env, remote=False, extra=("--keep_going", "--test_output=errors"),
+                   lockfile_mode="error", **paths),
+        cwd=tree, env=env, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    write_bazel_log("prepare-lock-strict-test", strict.stdout)
+    if strict.returncode:
+        print(strict.stdout, flush=True)
+        raise RuntimeError("strict test run on the prepared lock failed; its output is above")
+    return (tree / "MODULE.bazel.lock").read_bytes() != before
+
+
 def cmd_verify(_args):
     state = state_load()
     issues = []
@@ -1317,15 +1497,26 @@ def cmd_verify(_args):
     if ident.get("head") != head or ident.get("engine") != _args.engine or ident.get("scenario") != _args.scenario:
         issues.append("identity provenance invalid")
     artifact = state.get("artifact") or {}
-    if artifact.get("bytes", 0) <= 0 or not artifact.get("sha256"):
-        issues.append("artifact absent or invalid")
-    if artifact.get("byte_identity_gate") is not False:
-        issues.append("unexpected APK identity/parity gate")
+    tests = state.get("tests") or {}
+    if KIND == "apk":
+        if artifact.get("bytes", 0) <= 0 or not artifact.get("sha256"):
+            issues.append("artifact absent or invalid")
+        if artifact.get("byte_identity_gate") is not False:
+            issues.append("unexpected APK identity/parity gate")
+    else:
+        if (tests.get("cases") or {}).get("count") != TESTS["case_count"]:
+            issues.append("host-test case inventory absent or invalid")
+        if ident.get("engine") == "bazel" and not tests.get("bazel"):
+            issues.append("Bazel test gates absent")
+        controls = tests.get("controls") or []
+        if ident.get("scenario") == "cold" and (
+                len(controls) != len(TESTS["controls"]) or not all(c.get("rejected") for c in controls)):
+            issues.append("broken-input controls were not all rejected")
     if state.get("source_check", {}).get("changed") is not False:
         issues.append("tracked source identity not preserved")
-    if ident.get("scenario") == "lib":
+    edit = scenario_edit(ident.get("scenario"))
+    if edit:
         mutation = state.get("mutation") or {}
-        edit = APP["edit"]
         if (mutation.get("old_sha256") != edit.get("sha256_before", mutation.get("old_sha256"))
                 or mutation.get("new_sha256") != edit.get("sha256_after", mutation.get("new_sha256"))
                 or mutation.get("old_sha256") == mutation.get("new_sha256")
@@ -1370,7 +1561,8 @@ def cmd_verify(_args):
         print(json.dumps({"status": "failed", "issues": issues}))
         return 1
     print(json.dumps({"status": "passed", "engine": ident["engine"], "scenario": ident["scenario"],
-                      "artifact_sha256": artifact["sha256"]}))
+                      "artifact_sha256": artifact.get("sha256"),
+                      "inventory_sha256": (tests.get("cases") or {}).get("inventory_sha256")}))
     return 0
 
 
@@ -1383,6 +1575,10 @@ def main():
         item.add_argument("--engine", choices=ENGINES, required=True)
         item.add_argument("--scenario", choices=SCENARIOS, required=True)
     args = parser.parse_args()
+    if KIND not in ROW_SCENARIOS:
+        raise SystemExit("BENCHMARK_KIND must be apk or tests")
+    if KIND == "tests" and not TESTS:
+        raise SystemExit(f"app {APP['id']!r} has no tests section")
     try:
         if args.command == "prepare-lock":
             return cmd_prepare_lock(args)

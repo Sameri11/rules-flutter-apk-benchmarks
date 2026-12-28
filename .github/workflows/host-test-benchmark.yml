@@ -1,0 +1,78 @@
+name: Stock vs Bazel host-test benchmark
+
+on:
+  workflow_dispatch:
+    inputs:
+      apps:
+        description: Apps to benchmark (comma or space separated ids under apps/ with a tests section)
+        required: true
+        default: smooth
+        type: string
+      a_engine:
+        description: Arm A engine
+        required: true
+        default: stock
+        type: choice
+        options: [stock, bazel]
+      a_app_ref:
+        description: Arm A app ref (empty = the app's default; one app only)
+        required: false
+        default: ''
+        type: string
+      a_rules_ref:
+        description: Arm A rules_flutter ref (Bazel only)
+        required: true
+        default: main
+        type: string
+      b_engine:
+        description: Arm B engine
+        required: true
+        default: bazel
+        type: choice
+        options: [stock, bazel]
+      b_app_ref:
+        description: Arm B app ref (empty = the app's default; one app only)
+        required: false
+        default: ''
+        type: string
+      b_rules_ref:
+        description: Arm B rules_flutter ref (Bazel only)
+        required: true
+        default: main
+        type: string
+      pairs:
+        description: Pair jobs per app (4 for verdicts; 1 is a smoke run)
+        required: true
+        default: '4'
+        type: choice
+        options: ['1', '4']
+      diagnostics:
+        description: Upload credential-scanned Bazel traces and execution logs, and each row's test result files
+        required: true
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: benchmark-results
+  queue: max
+
+jobs:
+  benchmark:
+    permissions: { contents: write, actions: read }
+    uses: ./.github/workflows/benchmark.yml
+    with:
+      kind: tests
+      apps: ${{ inputs.apps }}
+      a_engine: ${{ inputs.a_engine }}
+      a_app_ref: ${{ inputs.a_app_ref }}
+      a_rules_ref: ${{ inputs.a_rules_ref }}
+      b_engine: ${{ inputs.b_engine }}
+      b_app_ref: ${{ inputs.b_app_ref }}
+      b_rules_ref: ${{ inputs.b_rules_ref }}
+      pairs: ${{ inputs.pairs }}
+      diagnostics: ${{ inputs.diagnostics }}
+    secrets: inherit

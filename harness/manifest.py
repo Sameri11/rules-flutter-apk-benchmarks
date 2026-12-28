@@ -22,6 +22,8 @@ ABIS = {
 TARGET_PLATFORMS = "{target_platforms}"
 DIGEST_POLICIES = ("unsigned-content", "sha256")
 SHA256 = r"[0-9a-f]{64}"
+# Test labels name source paths, so their target part may contain slashes.
+LABEL = r"//[A-Za-z0-9_./-]*:[A-Za-z0-9_./-]+"
 
 
 class ManifestError(ValueError):
@@ -86,7 +88,7 @@ def validate(app, data):
     _keys(app, "$", data,
           ("repository", "default_ref", "flutter_dir", "flutter_version", "jdk", "stock", "bazel",
            "edit", "apk", "checked_sources"),
-          ("abis", "android_sdk_packages", "setup_hook"))
+          ("abis", "android_sdk_packages", "setup_hook", "tests"))
     _string(app, "repository", data["repository"], r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+")
     _string(app, "default_ref", data["default_ref"])
     _relative(app, "flutter_dir", data["flutter_dir"])
@@ -140,22 +142,7 @@ def validate(app, data):
             _fail(app, f"bazel.flags[{index}]", "is fixed by the harness")
 
     edit = data["edit"]
-    _keys(app, "edit", edit, ("file", "replacements", "marker"), ("sha256_before", "sha256_after"))
-    _relative(app, "edit.file", edit["file"])
-    replacements = edit["replacements"]
-    if not isinstance(replacements, list) or not replacements:
-        _fail(app, "edit.replacements", "must be a nonempty list")
-    for index, item in enumerate(replacements):
-        _keys(app, f"edit.replacements[{index}]", item, ("old", "new"))
-        for key in ("old", "new"):
-            if not isinstance(item[key], str) or not item[key]:
-                _fail(app, f"edit.replacements[{index}].{key}", "must be a nonempty string")
-        if item["old"] == item["new"]:
-            _fail(app, f"edit.replacements[{index}]", "old and new are equal")
-    _string(app, "edit.marker", edit["marker"])
-    for key in ("sha256_before", "sha256_after"):
-        if key in edit:
-            _string(app, f"edit.{key}", edit[key], SHA256)
+    _edit(app, "edit", edit)
 
     apk = data["apk"]
     _keys(app, "apk", apk, ("package", "min_sdk", "target_sdk", "compile_sdk", "native_libs", "signers"))
@@ -167,7 +154,49 @@ def validate(app, data):
         _fail(app, "apk.native_libs", "must include libflutter.so")
 
     _strings(app, "checked_sources", data["checked_sources"], _relative)
+    if "tests" in data:
+        tests = data["tests"]
+        _keys(app, "tests", tests,
+              ("targets", "packages", "case_count", "inventory_sha256", "edited_inventory_sha256",
+               "edits", "controls"))
+        _strings(app, "tests.targets", tests["targets"], lambda app, path, value: _string(app, path, value, LABEL))
+        _strings(app, "tests.packages", tests["packages"], _relative)
+        if not isinstance(tests["case_count"], int) or isinstance(tests["case_count"], bool) or tests["case_count"] <= 0:
+            _fail(app, "tests.case_count", "must be a positive integer")
+        for key in ("inventory_sha256", "edited_inventory_sha256"):
+            _string(app, f"tests.{key}", tests[key], SHA256)
+        _keys(app, "tests.edits", tests["edits"], ("test", "library"))
+        for key in ("test", "library"):
+            edit = tests["edits"][key]
+            _edit(app, f"tests.edits.{key}", edit, ("target", "kernel_target"))
+            _string(app, f"tests.edits.{key}.target", edit["target"], LABEL)
+            _string(app, f"tests.edits.{key}.kernel_target", edit["kernel_target"], LABEL)
+        controls = tests["controls"]
+        _keys(app, "tests.controls", controls, ("assertion", "input"))
+        for key in ("assertion", "input"):
+            _edit(app, f"tests.controls.{key}", controls[key], ("target", "failing_case"))
+            _string(app, f"tests.controls.{key}.target", controls[key]["target"], LABEL)
+            _string(app, f"tests.controls.{key}.failing_case", controls[key]["failing_case"])
     return data
+
+
+def _edit(app, path, edit, required=()):
+    _keys(app, path, edit, ("file", "replacements", "marker", *required), ("sha256_before", "sha256_after"))
+    _relative(app, path + ".file", edit["file"])
+    replacements = edit["replacements"]
+    if not isinstance(replacements, list) or not replacements:
+        _fail(app, path + ".replacements", "must be a nonempty list")
+    for index, item in enumerate(replacements):
+        _keys(app, f"{path}.replacements[{index}]", item, ("old", "new"))
+        for field in ("old", "new"):
+            if not isinstance(item[field], str) or not item[field]:
+                _fail(app, f"{path}.replacements[{index}].{field}", "must be a nonempty string")
+        if item["old"] == item["new"]:
+            _fail(app, f"{path}.replacements[{index}]", "old and new are equal")
+    _string(app, path + ".marker", edit["marker"])
+    for field in ("sha256_before", "sha256_after"):
+        if field in edit:
+            _string(app, path + "." + field, edit[field], SHA256)
 
 
 def _native_lib(app, path, value):

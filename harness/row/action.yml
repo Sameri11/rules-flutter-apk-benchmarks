@@ -1,7 +1,8 @@
-name: APK timing row
-description: Resets the runner to fresh-runner state, then times one validated debug APK build for one arm.
+name: Benchmark timing row
+description: Resets the runner to fresh-runner state, then times one validated debug APK build or host-test run for one arm.
 
 inputs:
+  kind: { description: apk or tests, required: true }
   app: { description: App id under apps/, required: true }
   repository: { description: App repository (owner/name), required: true }
   abis: { description: Comma-separated ABI set, required: true }
@@ -9,13 +10,13 @@ inputs:
   pair: { description: Pair index, required: true }
   arm: { description: Arm id (a or b), required: true }
   engine: { description: stock or bazel, required: true }
-  scenario: { description: cold, warm or lib, required: true }
+  scenario: { description: cold, warm, test (tests only) or lib, required: true }
   app_sha: { description: Arm app commit, required: true }
   rules_sha: { description: Arm rules commit (Bazel only), required: false, default: '' }
   module_lock: { description: Prepared module lock (Bazel only), required: false, default: '' }
   lock_metadata: { description: Prepared module lock metadata (Bazel only), required: false, default: '' }
-  seed_proof: { description: The arm's cold APK proof (Bazel readers only), required: false, default: '' }
-  diagnostics: { description: Keep the raw Bazel trace and compact execution log, required: false, default: 'false' }
+  seed_proof: { description: The arm's cold result proof (Bazel readers only), required: false, default: '' }
+  diagnostics: { description: Keep the raw Bazel trace and execution log, required: false, default: 'false' }
   cache_host: { description: Remote cache host, required: true }
   cache_project: { description: Remote cache project, required: true }
   cache_token: { description: Remote cache token, required: true }
@@ -23,7 +24,7 @@ inputs:
 
 outputs:
   apk_proof:
-    description: APK digest proof of a Bazel cold row
+    description: Result digest proof of a Bazel cold row
     value: ${{ steps.build.outputs.apk_proof }}
 
 runs:
@@ -49,6 +50,7 @@ runs:
     - name: Start required-result clock and isolate state
       shell: bash
       env:
+        ROW_KIND: ${{ inputs.kind }}
         ROW_APP: ${{ inputs.app }}
         ROW_ABIS: ${{ inputs.abis }}
         ROW_JDK: ${{ inputs.jdk }}
@@ -74,6 +76,7 @@ runs:
         p.write_text(json.dumps({'job_start_epoch':start,'row_start_epoch':start}))
         PY
         {
+          echo "BENCHMARK_KIND=$ROW_KIND"
           echo "APK_APP=$ROW_APP"
           echo "APK_ABIS=$ROW_ABIS"
           echo "ENGINE=$ROW_ENGINE"
@@ -160,7 +163,16 @@ runs:
           echo "5a408715e932c0250d28bd84555f12edbf70117de42f9181691c736eacc4a992  $RUNNER_TEMP/bazel" | sha256sum --check
           chmod +x "$RUNNER_TEMP/bazel"
         fi
-    - name: Verify tools and install pinned Android dependencies
+    - name: Verify tools
+      shell: bash
+      run: |
+        set -euo pipefail
+        export HOME="$RUNNER_TEMP/apk-timing/home"
+        "$FLUTTER_ROOT/bin/flutter" --version
+        echo "$FLUTTER_ROOT/bin" >> "$GITHUB_PATH"
+        echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+    - name: Install pinned Android dependencies
+      if: inputs.kind == 'apk'
       shell: bash
       run: |
         set -euo pipefail
@@ -170,7 +182,6 @@ runs:
         record() {
           jq -nc --arg tool "$1" --arg output "$(tail -n 60 "$output")" '{tool: $tool, output: $output}' >> "$failures"
         }
-        "$FLUTTER_ROOT/bin/flutter" --version
         if ! "$FLUTTER_ROOT/bin/flutter" precache --android 2>&1 | tee "$output"; then
           record "flutter precache"; exit 1
         fi
@@ -182,10 +193,8 @@ runs:
           record "sdkmanager"; exit 1
         fi
         { echo "APK_ANDROID_API=$api"; echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/$ndk"; echo "APK_TREE_BUILD_TOOLS=$ANDROID_HOME/build-tools/$api.0.0"; echo "APK_TREE_PLATFORM=$ANDROID_HOME/platforms/android-$api"; } >> "$GITHUB_ENV"
-        echo "$FLUTTER_ROOT/bin" >> "$GITHUB_PATH"
-        echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
     - name: Install stock Maven Central mirror
-      if: inputs.engine == 'stock'
+      if: inputs.kind == 'apk' && inputs.engine == 'stock'
       shell: bash
       run: |
         install_dir="$RUNNER_TEMP/apk-timing/home/.gradle/init.d"
@@ -202,7 +211,7 @@ runs:
           cd "$RUNNER_TEMP/apk-timing/trees/$ENGINE"
           HOME="$RUNNER_TEMP/apk-timing/home" bash "$hook"
         fi
-    - name: Build and validate APK
+    - name: Build or test and validate
       id: build
       shell: bash
       env:
@@ -212,7 +221,7 @@ runs:
         APK_SEED_PROOF: ${{ inputs.seed_proof }}
       run: |
         root="$RUNNER_TEMP/apk-timing"
-        trap 'rm -f "$root/remote-cache.bazelrc" "$root/logs/bep.json" "$root/logs/bazel-profile.json" "$root/logs/bazel-execution-log.binpb.zst"' EXIT
+        trap 'rm -f "$root/remote-cache.bazelrc" "$root/logs/bep.json" "$root/logs/bazel-profile.json" "$root/logs/bazel-execution-log.binpb.zst" "$root/logs/bazel-execution-log.json"' EXIT
         python3 benchmark-source/harness/timing.py run --engine "$ENGINE" --scenario "$SCENARIO"
     - name: Record row end
       if: always()
@@ -255,7 +264,7 @@ runs:
       if: always()
       shell: bash
       run: python3 benchmark-source/harness/timing.py emit --engine "$ENGINE" --scenario "$SCENARIO"
-    - name: Require valid APK timing evidence
+    - name: Require valid timing evidence
       if: always()
       shell: bash
       run: python3 benchmark-source/harness/timing.py verify --engine "$ENGINE" --scenario "$SCENARIO"
@@ -267,7 +276,7 @@ runs:
         path: ${{ runner.temp }}/apk-timing/logs/bazel-*.log
         if-no-files-found: ignore
     - name: Upload credential-scanned Bazel diagnostics
-      if: always() && inputs.diagnostics == 'true' && inputs.engine == 'bazel'
+      if: always() && inputs.diagnostics == 'true' && (inputs.engine == 'bazel' || inputs.kind == 'tests')
       uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
       with:
         name: bazel-diagnostics-${{ inputs.app }}-${{ github.run_id }}-${{ github.run_attempt }}-${{ inputs.pair }}-${{ inputs.arm }}-${{ inputs.scenario }}
